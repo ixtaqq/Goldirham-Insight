@@ -189,6 +189,24 @@ test("feed status reports a failed quote request instead of an empty table", asy
   await expect(page.getByRole("region", { name: "Quote status for each asset" })).toHaveCount(0);
 });
 
+test("navigating from an asset page to feed status waits for the full quote batch", async ({ page }) => {
+  let releaseStatus: (() => void) | undefined;
+  const heldStatus = new Promise<void>((resolve) => { releaseStatus = resolve; });
+  await page.route("**/api/quotes?**", async (route) => {
+    const symbols = new URL(route.request().url()).searchParams.get("symbols")?.split(",") ?? [];
+    if (symbols.length > 10) await heldStatus;
+    await route.fulfill({ json: { quotes: symbols.length > 10 ? QUOTES : [QUOTES[0]] } });
+  });
+  await page.goto("/asset/NVDA");
+  await expect(page.getByText("$100.00")).toBeVisible();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Feed status" }).click();
+  await expect(page).toHaveURL("/status");
+  await expect(page.getByRole("status").filter({ hasText: "Loading feed status…" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Quote status for each asset" })).toHaveCount(0);
+  releaseStatus?.();
+  await expect(page.locator(".feed-summary")).toContainText("2 of 4");
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 

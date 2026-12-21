@@ -117,9 +117,11 @@ export function round(n: number, dp?: number): number {
     const f = 10 ** dp;
     return Math.round(n * f) / f;
   }
-  // sensible precision by magnitude
+  // sensible precision by magnitude; preserve significant digits for micro-priced tokens
   const abs = Math.abs(n);
-  if (abs >= 1000) return Math.round(n * 100) / 100;
+  if (abs === 0) return 0;
   if (abs >= 1) return Math.round(n * 100) / 100;
-  return Math.round(n * 1e6) / 1e6;
+  const decimals = Math.min(12, Math.max(6, -Math.floor(Math.log10(abs)) + 3));
+  const f = 10 ** decimals;
+  return Math.round(n * f) / f;
 }

@@ -119,7 +119,11 @@ export default async function ComparePage({ searchParams }: {
                 </tr>
                 <tr>
                   <th scope="row">Why it could work</th>
-                  {assets.map((asset) => <td key={asset.symbol}><ul>{asset.whyItWins.map((reason) => <li key={reason}>{reason}</li>)}</ul></td>)}
+                  {assets.map((asset) => (
+                    <td key={asset.symbol}>
+                      {asset.whyItWins.length > 0 ? <ul>{asset.whyItWins.map((reason) => <li key={reason}>{reason}</li>)}</ul> : <p>Not assessed</p>}
+                    </td>
+                  ))}
                 </tr>
                 <tr>
                   <th scope="row">Key risks</th>

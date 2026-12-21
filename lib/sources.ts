@@ -216,6 +216,17 @@ export interface StockQuote {
 
 // Last successful Finnhub quote per symbol, in the order observed.
 const retainedStocks = new Map<string, { quote: StockQuote; observedAt: number }>();
+// Last Finnhub attempt per symbol, so repeatedly failing tickers rotate instead of starving healthy ones.
+const attemptedStocks = new Map<string, number>();
+
+function recordStockAttempt(symbol: string) {
+  const now = Date.now();
+  attemptedStocks.delete(symbol);
+  attemptedStocks.set(symbol, now);
+  if (attemptedStocks.size > MAX_RETAINED_STOCKS) {
+    attemptedStocks.delete(attemptedStocks.keys().next().value!);
+  }
+}
 
 function retainStock(symbol: string, quote: StockQuote) {
   const now = Date.now();
@@ -243,7 +254,7 @@ export function hasStockFeed(): boolean {
  */
 export async function fetchStockQuotes(symbols: string[]): Promise<Record<string, StockQuote>> {
   const ordered = [...new Set(symbols)].sort(
-    (a, b) => (retainedStocks.get(a)?.observedAt ?? 0) - (retainedStocks.get(b)?.observedAt ?? 0)
+    (a, b) => (attemptedStocks.get(a) ?? 0) - (attemptedStocks.get(b) ?? 0)
   );
   const quotes = await Promise.all(ordered.map(fetchStockQuote));
   return Object.fromEntries(ordered.flatMap((symbol, i) => (quotes[i] ? [[symbol, quotes[i]]] : [])));
@@ -255,6 +266,7 @@ export async function fetchStockQuote(symbol: string): Promise<StockQuote | null
   const key = `fh:${symbol}`;
   try {
     return await cached(key, 60_000, 10_000, async () => {
+      recordStockAttempt(symbol);
       const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}`;
       const res = await fetch(url, {
         headers: { "X-Finnhub-Token": FINNHUB_KEY },

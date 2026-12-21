@@ -23,7 +23,7 @@ function download(name: string, type: string, text: string) {
   link.href = url;
   link.download = name;
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // The homepage is prerendered, so the default desk is the static HTML until search params are read on the client.

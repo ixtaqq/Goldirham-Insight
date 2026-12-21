@@ -251,3 +251,19 @@ test("oversized symbol inputs return an actionable error without contacting prov
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), { error: "Symbols query is too long" });
 });
+
+test("repeatedly failing stocks rotate behind healthy stocks instead of starving the Finnhub budget", async () => {
+  const broken = new Set(["CEG", "VST", "NEE", "AES", "NI", "NVDA", "MSFT", "GOOGL"]);
+  const { api, advance, now } = setup(async (url) => {
+    const raw = new URL(url).searchParams.get("symbol");
+    if (broken.has(raw)) return new Response(null, { status: 404 });
+    return Response.json({ ...stock, t: Math.floor(now() / 1000) - 1 });
+  }, "app/api/quotes/route.ts");
+  let quotes = [];
+  for (let poll = 0; poll < 60; poll++) {
+    quotes = await getQuotes(api, "?symbols=CEG,VST,NEE,AES,NI,NVDA,MSFT,GOOGL,AAPL,AMZN,META,AVGO,AMD,TSLA");
+    advance(6_000);
+  }
+  const live = quotes.filter((quote) => quote.source === "finnhub").map((quote) => quote.symbol).sort();
+  assert.deepEqual(live, ["AAPL", "AMD", "AMZN", "AVGO", "META", "TSLA"]);
+});

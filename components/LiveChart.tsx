@@ -57,6 +57,13 @@ function applyTheme(element: Element, chart: IChartApi, series: ISeriesApi<"Area
   });
 }
 
+function pricePrecision(points: readonly LinePoint[]): number {
+  const min = Math.min(...points.map((point) => point.value));
+  if (min >= 1) return 2;
+  if (min >= 0.01) return 4;
+  return Math.min(10, Math.max(6, -Math.floor(Math.log10(min)) + 3));
+}
+
 function dedupe(points: LinePoint[]): LinePoint[] {
   const out: LinePoint[] = [];
   let last = -Infinity;
@@ -154,6 +161,10 @@ export function LiveChart({ symbol }: { symbol: string }) {
           setResult({ key: requestKey, status: "empty" });
           return;
         }
+        const precision = d.source === "simulated" ? 2 : pricePrecision(pts);
+        seriesRef.current.applyOptions({
+          priceFormat: { type: "price", precision, minMove: 10 ** -precision },
+        });
         seriesRef.current.setData(pts);
         chartRef.current.timeScale().fitContent();
         // A simulated path ends at a static seed, so a dollar axis would contradict the observed quote above it.

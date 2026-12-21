@@ -20,8 +20,10 @@ test("new assets can be found, show their logos, and disclose pending research",
   await expect(page.getByRole("heading", { name: /GE Vernova/ })).toBeVisible();
   await expect(page.getByText("Scores pending research", { exact: true })).toBeVisible();
   await expect(page.getByText("Not reviewed", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Not assessed — investment thesis pending research.")).toBeVisible();
   await page.goto("/compare?symbols=GEV&symbols=NVDA");
   await expect(page.locator(".compare-score").getByText("Not assessed", { exact: true })).toHaveCount(3);
+  await expect(page.getByRole("row", { name: /^Why it could work/ }).getByText("Not assessed", { exact: true })).toHaveCount(1);
 });
 
 for (const symbol of ["TAQA.AE", "AXIA3.SA", "688825.SS", "GRAM", "QQQM"]) {

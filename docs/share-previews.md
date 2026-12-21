@@ -7,7 +7,7 @@ the three editorial scores, and review status. They never show prices.
 | Page | Image route | Generated |
 | --- | --- | --- |
 | Every page without its own image | `app/opengraph-image.tsx` | At build |
-| `/asset/[symbol]` | `app/asset/[symbol]/opengraph-image.tsx` | At build, 26 images |
+| `/asset/[symbol]` | `app/asset/[symbol]/opengraph-image.tsx` | At build, 234 images |
 | `/compare?symbols=…` | `app/compare/preview/route.tsx` | On request |
 
 ## Design decisions
@@ -30,6 +30,10 @@ on each deploy.
 
 `lib/share-image.tsx` renders all three layouts with `next/og`, which ships with
 Next.js, so no runtime dependency was added. Logos come from `public/logos`.
+Each logo sits on a bordered tile through `LogoMark`, scaled with `objectFit: "contain"` so wide
+marks are not stretched. The 15 light-on-transparent logos, such as Visa and Amazon, get a dark
+tile, as they do on the site.
+
 The repository's Inter font is variable, and `ImageResponse` failed on it with
 `Cannot read properties of undefined (reading '256')` for every asset. Images use
 the font bundled with `next/og` instead.
@@ -39,7 +43,14 @@ the font bundled with `next/og` instead.
 `VERCEL_URL`, so preview links never point at production images. The root layout
 also sets `twitter:card` to `summary_large_image`.
 
-## Verification (2026-10-12)
+## Verification (2026-12-22)
+
+- `npm.cmd run build` lists 234 prerendered asset images, one per catalog asset. The catalog
+  import raised the count from the 26 recorded below.
+- `tests/catalog.test.cjs` measures each logo and fails when a light, transparent one has no
+  dark tile.
+
+## Verification (2026-10-12), before the catalog import
 
 - `npm.cmd run build` lists `/opengraph-image` as static, 26 prerendered asset
   images, and `/compare/preview` as dynamic.

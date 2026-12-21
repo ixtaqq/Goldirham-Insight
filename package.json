@@ -3,6 +3,9 @@
   "version": "1.0.2",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  },
   "description": "AI-era investment research platform — AI utilities, mega-cap stocks, ETFs & crypto with live charts and deep-dive research.",
   "scripts": {
     "dev": "next dev",

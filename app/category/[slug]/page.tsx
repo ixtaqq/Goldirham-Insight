@@ -13,6 +13,8 @@ export function generateStaticParams() {
   return CATEGORIES.map((category) => ({ slug: category.slug }));
 }
 
+export const dynamicParams = false;
+
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await props.params;
   const category = getCategory(params.slug);

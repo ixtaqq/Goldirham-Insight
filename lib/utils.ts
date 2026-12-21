@@ -12,7 +12,7 @@ export function cn(...classes: (string | false | null | undefined)[]): string {
 
 export function formatPrice(value: number, currency = "USD"): string {
   const abs = Math.abs(value);
-  const maxFrac = abs >= 1000 ? 2 : abs >= 1 ? 2 : abs >= 0.01 ? 4 : 6;
+  const maxFrac = abs >= 1 ? 2 : abs >= 0.01 ? 4 : abs === 0 ? 2 : Math.min(10, Math.max(6, -Math.floor(Math.log10(abs)) + 3));
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,

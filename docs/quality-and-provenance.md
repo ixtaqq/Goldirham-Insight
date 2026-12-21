@@ -22,7 +22,7 @@ The regression tests include the original market regressions, structured-log
 redaction, review rendering, timestamp display, catalog integrity and Next lint
 directory matching. The smoke
 test starts a local production server on an available loopback port, disables
-optional provider keys, checks all 32 content pages and 26 review disclosures,
+optional provider keys, checks all 242 content pages and 234 review disclosures,
 exercises five simulated chart ranges and verifies quote deduplication/404 behavior.
 It stops its own process afterward. It does not render client JavaScript or replace
 browser interaction checks.
@@ -64,12 +64,12 @@ separately by a maintainer.
 
 ## Recording an editorial review
 
-The current catalog has no recorded editorial reviews. Each of its 26 asset pages
+The current catalog has no recorded editorial reviews. Each of its 234 asset pages
 therefore displays **Not reviewed**, with an explicit explanation that reviewer,
-review date and citations are missing. Existing thesis prose and scores were
-preserved, not retrospectively certified. Catalog cards, ranked research cards,
-the hero radar, and the framework scorecard also disclose the review status beside
-their scores. Reviewed cards carry only the real reviewer and date; supporting
+review date and citations are missing. Existing thesis prose and scores of the 26
+scored assets were preserved, not retrospectively certified. Catalog cards, ranked
+research cards, the hero radar, and the framework scorecard also disclose the review
+status beside their scores. Reviewed cards carry only the real reviewer and date; supporting
 sources and score rationales remain on the asset page. This improvement run leaves
 all entries unreviewed until human editorial review.
 
@@ -173,10 +173,11 @@ read entry. Successful quotes cache for 60 seconds; charts cache for 30 seconds.
 Failed quote requests retain the existing 10–12 second retry delay.
 
 The 145 Finnhub-eligible catalog stocks need more than one minute's budget, so
-the quotes route rotates them. Stocks with no observed quote go first, then the
-ones observed longest ago. A stock that is skipped this minute or whose Finnhub
-request fails keeps its last observed quote, with the provider's own observation
-time, for up to 15 minutes. A full rotation takes five minutes, so the extra time
+the quotes route rotates them. Stocks not yet requested go first, then the ones
+requested longest ago, so a ticker that keeps failing cannot hold the front of the
+queue.
+A stock that is skipped this minute or whose Finnhub request fails keeps its last
+observed quote, with the provider's own observation time, for up to 15 minutes. A full rotation takes five minutes, so the extra time
 covers budget spent by single-asset pages. Fifteen minutes also stays under the
 30-minute age at which an in-session stock quote reads as older than expected.
 After that the stock returns to the labelled simulation. At most 256 retained

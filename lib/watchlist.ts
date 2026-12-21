@@ -126,7 +126,7 @@ function localStore<T>(key: string, parse: (raw: string | null) => T, empty: T) 
     }
   };
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== key) return;
+    if (event.key !== null && event.key !== key) return;
     value = parse(event.newValue);
     listeners.forEach((listener) => listener());
   };
