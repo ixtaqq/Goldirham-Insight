@@ -43,6 +43,7 @@ Goldirham Insight is an educational research and demonstration platform covering
 | **Custom blend** | Weight the three scores from 0 to 5 to rank scored assets your way. Catalog entries awaiting scores appear after scored assets and show no invented blend. |
 | **Shareable views** | The URL stores search, filters, ranking, and blend weights, so reloads, shared links, and the Back button restore the same results. |
 | **Asset comparison** | Compare up to three assets side by side on scores, thesis, risks, and review status at [`/compare`](https://goldirham-insight.vercel.app/compare). Assets can be queued from any research card; the queue lasts for the browser tab. |
+| **Sleeve sandbox** | Give two to ten scored assets hypothetical weights at `/sleeve` and see the weighted scores, theme concentration, review count, and risks. It uses no prices and is not advice. |
 | **Asset pages** | Research assets show their thesis, scores, and tier. New catalog entries show reference details and pending assessments. Every page includes a research record, source-labeled quote, and chart. |
 | **Asset logos** | Local company, fund, and crypto marks on cards, search results, asset pages, comparisons, and share previews, with source URLs recorded for every asset. |
 | **Share previews** | Generated link previews for the site, every asset, and every comparison. They show scores and review status, never prices. |
@@ -198,6 +199,8 @@ docs/             Design notes, reviews, and operational guides
 | [Quality and provenance](docs/quality-and-provenance.md) | Editing research records, review metadata, and diagnosing fallbacks |
 | [Shareable research views](docs/shareable-views.md) | URL parameters, history behavior, and the custom blend |
 | [Share previews](docs/share-previews.md) | Preview image routes, caching, and metadata |
+| [Sleeve sandbox](docs/sleeve-sandbox.md) | Weighting rules, link format, limits, and export |
+| [Milestone 4 data decisions](docs/data-decisions-m4.md) | Proposed vendors, display rights, and costs. Nothing approved yet |
 | [Research tools](docs/research-tools.md) | Watchlist, filters, feed status, revisions, blend sensitivity, export, and notices |
 | [Asset comparison](docs/asset-comparison.md) | Comparison design and verification |
 | [Imported catalog reference](docs/catalog-2026-10-12.md) | Supplied category lists, ranks, market caps, and source notes |

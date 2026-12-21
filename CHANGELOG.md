@@ -8,6 +8,7 @@ Notable changes to Goldirham Insight. The format follows [Keep a Changelog](http
 
 - A "Scored only" filter on the research desk shows the 26 assets with editorial scores. It has a shareable link, `/?scored=1#markets`.
 - Research cards have a Compare button. Up to three assets wait in a tray at the bottom of the page, which opens them on `/compare`. The queue lasts for the browser tab.
+- `/sleeve` is a sandbox for giving two to ten scored assets hypothetical weights that total 100%. It shows weighted scores, theme concentration, how many assets are reviewed, and their risks, with a shareable link and CSV and JSON export. Unscored assets are left out and named.
 - `npm run research:record` checks a human review or revision against the provenance rules and prints it as TypeScript to paste in. It fills in nothing.
 
 ### Changed

@@ -5,26 +5,17 @@ import { useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, Download, Search, Upload } from "lucide-react";
 import type { CardData } from "@/lib/card";
 import { CATEGORIES } from "@/lib/categories";
+import { download } from "@/lib/download";
 import { composite, DEFAULT_VIEW, explorerHref, exploreAssets, FACTORS, inCategory, MAX_QUERY_LENGTH, MAX_WEIGHT, parseExplorerView, RANKINGS, type ExplorerView, type Weights } from "@/lib/explorer";
 import { explorerRows, toCsv, toJson } from "@/lib/export";
+import { useLinkedView } from "@/lib/linked-view";
 import { exportWatchlist, importMessage, useWatchlist, WATCHLIST_FILE_LIMIT } from "@/lib/watchlist";
 import { AssetCard } from "./AssetCard";
 import { useMarket } from "./LiveMarketProvider";
 import { ResearchNotices } from "./ResearchNotices";
 
-const DRAFT_SYNC_DELAY = 250;
-
 /** Values that change on every keystroke or slider step; the URL catches up after a pause. */
 type Draft = Pick<ExplorerView, "query" | "weights">;
-
-function download(name: string, type: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 // The homepage is prerendered, so the default desk is the static HTML until search params are read on the client.
 // That placeholder is replaced by the linked desk, so its controls stay disabled rather than accept input that would be lost.
@@ -37,39 +28,8 @@ export function AssetExplorer({ assets }: { assets: CardData[] }) {
 
 function LinkedExplorer({ assets }: { assets: CardData[] }) {
   const { view: linked, adjusted } = parseExplorerView(useSearchParams());
-  const linkedHref = explorerHref(linked);
-  // The view lives here and the URL follows it. Next applies history writes in a transition, so
-  // useSearchParams lags them; it replaces the view only when the URL changes to one this component
-  // did not write (Back, Forward, or a link elsewhere on the page).
-  const [state, setState] = useState(() => ({ view: linked, seen: linkedHref, written: linkedHref }));
-  if (linkedHref !== state.seen) {
-    setState({ view: linkedHref === state.written ? state.view : linked, seen: linkedHref, written: linkedHref });
-  }
-  const { view, written } = state;
-  const href = explorerHref(view);
-
-  useEffect(() => {
-    if (href === written) return;
-    const timer = setTimeout(() => {
-      setState((current) => ({ ...current, written: href }));
-      history.replaceState(null, "", href);
-    }, DRAFT_SYNC_DELAY);
-    return () => clearTimeout(timer);
-  }, [href, written]);
-
-  const change = (next: Partial<ExplorerView>) => {
-    const target = { ...view, ...next };
-    const targetHref = explorerHref(target);
-    if (targetHref === href) return;
-    // Settle a pending keystroke or slider step into the current entry so Back returns to it.
-    if (href !== written) history.replaceState(null, "", href);
-    setState((current) => ({ ...current, view: target, written: targetHref }));
-    history.pushState(null, "", targetHref);
-  };
-
-  const draft = (next: Partial<Draft>) => setState((current) => ({ ...current, view: { ...current.view, ...next } }));
-
-  return <ExplorerDesk assets={assets} view={view} adjusted={adjusted && linkedHref === written} onDraft={draft} onChange={change} />;
+  const { view, settled, draft, change } = useLinkedView(linked, explorerHref);
+  return <ExplorerDesk assets={assets} view={view} adjusted={adjusted && settled} onDraft={draft} onChange={change} />;
 }
 
 function ExplorerDesk({ assets, view, adjusted = false, onDraft = () => {}, onChange = () => {} }: {

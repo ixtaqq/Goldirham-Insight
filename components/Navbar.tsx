@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/#live", label: "Live desk" },
   { href: "/#approach", label: "Framework" },
   { href: "/compare", label: "Compare assets" },
+  { href: "/sleeve", label: "Sleeve" },
   { href: "/status", label: "Feed status" },
 ];
 

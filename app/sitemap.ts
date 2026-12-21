@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "/",
     "/compare",
+    "/sleeve",
     "/status",
     ...CATEGORIES.map((category) => `/category/${category.slug}`),
     ...ASSETS.map((asset) => `/asset/${asset.symbol}`),

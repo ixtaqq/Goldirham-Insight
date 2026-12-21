@@ -10,7 +10,7 @@ selected order. The form also works without JavaScript.
 Two independent design reviews considered a client-side URL-driven picker and a
 server-rendered GET form. The GET form was selected: 26 catalog entries fit native
 select controls, existing research components render on the server, and the URL
-is the only saved state. The trade-off is a navigation on submission instead of
+is the only saved state of this page. The trade-off is a navigation on submission instead of
 instant updates. Reading Next.js `searchParams` makes this route dynamic.
 
 `lib/compare.ts` resolves repeated or comma-separated `symbols` parameters against

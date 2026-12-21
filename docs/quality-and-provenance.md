@@ -22,7 +22,7 @@ The regression tests include the original market regressions, structured-log
 redaction, review rendering, timestamp display, catalog integrity and Next lint
 directory matching. The smoke
 test starts a local production server on an available loopback port, disables
-optional provider keys, checks all 242 content pages and 234 review disclosures,
+optional provider keys, checks all 243 content pages and 234 review disclosures,
 exercises five simulated chart ranges and verifies quote deduplication/404 behavior.
 It stops its own process afterward. It does not render client JavaScript or replace
 browser interaction checks.
