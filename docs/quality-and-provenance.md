@@ -74,7 +74,7 @@ sources and score rationales remain on the asset page. This improvement run leav
 all entries unreviewed until human editorial review.
 
 After an actual review, add the optional `research` property to that asset in
-`lib/assets.ts`. Its `ResearchReview` type requires:
+`lib/research-assets.ts`. Its `ResearchReview` type requires:
 
 - `reviewedBy`: the real person or explicitly identified reviewing process.
 - `reviewedAt`: the actual review date, `YYYY-MM-DD`, never a future date.
@@ -182,6 +182,12 @@ covers budget spent by single-asset pages. Fifteen minutes also stays under the
 30-minute age at which an in-session stock quote reads as older than expected.
 After that the stock returns to the labelled simulation. At most 256 retained
 quotes are kept, and entries older than 15 minutes are dropped.
+
+On 22 December 2026 the production site returned observed Finnhub quotes for the
+eligible listings least likely to be covered: the OTC receipt `TCEHY`, the share class
+`BRK-B` (sent with the dash), `SPCX`, and the foreign issuers `TSM`, `NGG`, `FTS`, `NVT`,
+`HSBC`, `ARM`, `ASML`, `BABA`, `STX` and `ETN`. None needed to move to `no-usd-feed`. The
+other eligible tickers were not checked one by one.
 
 These are conservative application policies, not provider subscription quotas.
 Multiple server instances each have their own budget. A denied request returns

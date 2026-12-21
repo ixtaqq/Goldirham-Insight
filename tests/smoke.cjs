@@ -88,7 +88,7 @@ test("production pages, review disclosures and market routes", { timeout: 60_000
   for (const path of ["/", "/api/quotes?symbols=NVDA"]) {
     const { headers } = await fetch(base + path);
     assert.match(headers.get("content-security-policy") ?? "", /default-src 'self';.*frame-ancestors 'none'/, path);
-    assert.doesNotMatch(headers.get("content-security-policy"), /unsafe-eval/, path);
+    assert.doesNotMatch(headers.get("content-security-policy"), /unsafe-eval|https?:|wss?:/, path);
     assert.equal(headers.get("x-content-type-options"), "nosniff", path);
     assert.equal(headers.get("referrer-policy"), "strict-origin-when-cross-origin", path);
   }

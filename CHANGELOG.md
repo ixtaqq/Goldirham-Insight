@@ -19,9 +19,11 @@ Notable changes to Goldirham Insight. The format follows [Keep a Changelog](http
 ### Security
 
 - Cleared one critical and eight moderate `npm audit` findings (`cross-spawn`, `semver`, `minimatch` through `typescript-eslint`). Only `semver`, moderate, is also in the production dependency tree, through Next's optional image library `sharp`; the rest is development tooling. See [the advisory record](docs/security/dependency-advisory.md).
+- The production Content Security Policy no longer allows scripts, styles, images, fonts, frames or connections from Vercel Toolbar hosts. Preview deployments still do.
 
 ### Changed
 
+- Quote polls re-filter the research desk only when the live-quotes filter is on.
 - Node 22 is declared in `package.json` and `.nvmrc`, matching CI. Vercel reads the `package.json` field over its project setting, so production moves from Node 24 to Node 22.
 
 ## [1.0.2] - 2026-11-24

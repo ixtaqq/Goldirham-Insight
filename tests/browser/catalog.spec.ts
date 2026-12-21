@@ -26,6 +26,18 @@ test("new assets can be found, show their logos, and disclose pending research",
   await expect(page.getByRole("row", { name: /^Why it could work/ }).getByText("Not assessed", { exact: true })).toHaveCount(1);
 });
 
+test("white logos sit on a dark tile and other logos do not", async ({ page }) => {
+  const tile = (symbol: string) => page.goto(`/asset/${symbol}`).then(() => page.locator("main .asset-mark-large").evaluate((element) => {
+    const context = document.createElement("canvas").getContext("2d")!;
+    context.fillStyle = getComputedStyle(element).backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    return Math.max(...context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+  }));
+  expect(await tile("V")).toBeLessThan(80);
+  expect(await tile("AXIA3.SA")).toBeLessThan(80);
+  expect(await tile("NVDA")).toBeGreaterThan(200);
+});
+
 for (const symbol of ["TAQA.AE", "AXIA3.SA", "688825.SS", "GRAM", "QQQM"]) {
   test(`catalog mark loads on ${symbol}'s page`, async ({ page }) => {
     await page.goto(`/asset/${symbol}`);

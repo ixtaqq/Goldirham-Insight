@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, Download, Search, Upload } from "lucide-react";
 import type { CardData } from "@/lib/card";
@@ -84,7 +84,12 @@ function ExplorerDesk({ assets, view, adjusted = false, onDraft = () => {}, onCh
   const showAll = expandedFor === href;
   const { quotes, ready } = useMarket();
   const { symbols: saved } = useWatchlist();
-  const filtered = exploreAssets(assets, view, { quotes, saved });
+  const themeCounts = useMemo(() => CATEGORIES.map((item) => ({ ...item, count: assets.filter((asset) => inCategory(asset, item.slug)).length })), [assets]);
+  const tier1Count = useMemo(() => assets.filter((asset) => asset.tier === 1).length, [assets]);
+  const liveCount = useMemo(() => exploreAssets(assets, { ...DEFAULT_VIEW, live: true }, { quotes }).length, [assets, quotes]);
+  // Quotes change on every poll but affect the results only under the live filter.
+  const filterQuotes = view.live ? quotes : undefined;
+  const filtered = useMemo(() => exploreAssets(assets, view, { quotes: filterQuotes, saved }), [assets, view, filterQuotes, saved]);
   const rows = () => explorerRows(filtered, quotes);
   const term = view.query.trim();
   // A new ranking or filter re-deals the cards; typing and blend steps update them in place.
@@ -101,10 +106,10 @@ function ExplorerDesk({ assets, view, adjusted = false, onDraft = () => {}, onCh
         <div className="desk-controls">
           <div className="segmented" role="group" aria-label="Rank research">{RANKINGS.map((item) => <button key={item.id} aria-pressed={view.ranking === item.id} onClick={() => onChange({ ranking: item.id })}>{item.label}</button>)}</div>
           <div className="chip-row">
-            <div className="chips" role="group" aria-label="Filter by theme">{CATEGORIES.map((item) => <button key={item.slug} className="chip" data-denom={item.slug} aria-pressed={view.category === item.slug} onClick={() => onChange({ category: view.category === item.slug ? "all" : item.slug })}>{item.name}<span className="n">{assets.filter((asset) => inCategory(asset, item.slug)).length}</span></button>)}</div>
-            <div className="chips" role="group" aria-label="Filter by tier"><button className="chip" aria-pressed={view.tier1} onClick={() => onChange({ tier1: !view.tier1 })}>Tier 1 only<span className="n">{assets.filter((asset) => asset.tier === 1).length}</span></button></div>
+            <div className="chips" role="group" aria-label="Filter by theme">{themeCounts.map((item) => <button key={item.slug} className="chip" data-denom={item.slug} aria-pressed={view.category === item.slug} onClick={() => onChange({ category: view.category === item.slug ? "all" : item.slug })}>{item.name}<span className="n">{item.count}</span></button>)}</div>
+            <div className="chips" role="group" aria-label="Filter by tier"><button className="chip" aria-pressed={view.tier1} onClick={() => onChange({ tier1: !view.tier1 })}>Tier 1 only<span className="n">{tier1Count}</span></button></div>
             <div className="chips" role="group" aria-label="Filter by availability">
-              <button className="chip" aria-pressed={view.live} onClick={() => onChange({ live: !view.live })}>Live quotes only<span className="n">{exploreAssets(assets, { ...DEFAULT_VIEW, live: true }, { quotes }).length}</span></button>
+              <button className="chip" aria-pressed={view.live} onClick={() => onChange({ live: !view.live })}>Live quotes only<span className="n">{liveCount}</span></button>
               <button className="chip" aria-pressed={view.saved} onClick={() => onChange({ saved: !view.saved })}>Saved<span className="n">{saved.length}</span></button>
             </div>
           </div>
@@ -129,6 +134,7 @@ function ExplorerDesk({ assets, view, adjusted = false, onDraft = () => {}, onCh
 // The file is read as text and only ever parsed as JSON; nothing in it is rendered except the counts in the message.
 function WatchlistTransfer({ assets }: { assets: CardData[] }) {
   const { symbols, importText } = useWatchlist();
+  const knownSymbols = useMemo(() => new Set(assets.map((asset) => asset.symbol)), [assets]);
   const [message, setMessage] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const choose = (file: File) => {
@@ -138,7 +144,7 @@ function WatchlistTransfer({ assets }: { assets: CardData[] }) {
       return;
     }
     file.text().then(
-      (text) => setMessage(importMessage(importText(text, new Set(assets.map((asset) => asset.symbol))))),
+      (text) => setMessage(importMessage(importText(text, knownSymbols))),
       () => setMessage(importMessage({ ok: false, reason: "not-json" })),
     );
   };

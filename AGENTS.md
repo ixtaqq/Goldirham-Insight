@@ -8,6 +8,7 @@ strict TypeScript, Tailwind CSS 4, and lightweight-charts 5.
 - `app/` contains routes, including asset and category pages.
 - `components/` contains reusable UI and charts; use PascalCase component names.
 - `lib/assets.ts` and `lib/categories.ts` define the catalog; reuse their helpers.
+  Scored assets and their theses live in `lib/research-assets.ts`.
 - `lib/market.ts` provides simulated market data; keep simulated and live data
   clearly distinguished in the UI.
 - Follow existing double quotes, semicolons, and the `@/*` root import alias.

@@ -1,4 +1,5 @@
 import type { CardData } from "@/lib/card";
+import { formatQuoteTime } from "@/lib/quote-time";
 import type { Asset, Quote } from "@/lib/types";
 import { sourceLabel } from "@/lib/utils";
 
@@ -28,7 +29,7 @@ export function explorerRows(cards: readonly CardData[], quotes: Record<string, 
       price: quote?.price ?? null,
       change_pct: quote?.changePct ?? null,
       price_source: quote ? sourceLabel(quote.source) : "Unavailable",
-      price_observed_at: quote && !simulated ? new Date(quote.updatedAt).toISOString() : null,
+      price_observed_at: quote && !simulated ? formatQuoteTime(quote.updatedAt)?.iso ?? null : null,
       price_note: simulated ? (card.scores ? "Illustration, not an observed price" : "Generic $100 demo seed, not an observed price") : null,
     };
   });

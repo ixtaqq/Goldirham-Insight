@@ -145,6 +145,17 @@ test("a watchlist file imports when browser storage is blocked", async ({ page }
   await expect(desk(page).getByRole("button", { name: "Save NVDA", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("clearing browser storage in another tab resets saved assets here", async ({ page, context }) => {
+  await page.goto("/");
+  await desk(page).getByRole("button", { name: "Save NVDA", exact: true }).click();
+  await expect(desk(page).getByRole("button", { name: /^Saved/ })).toContainText("1");
+  const other = await context.newPage();
+  await other.goto("/robots.txt");
+  await other.evaluate(() => localStorage.clear());
+  await expect(desk(page).getByRole("button", { name: /^Saved/ })).toContainText("0");
+  await expect(desk(page).getByRole("button", { name: "Save NVDA", exact: true })).toHaveAttribute("aria-pressed", "false");
+});
+
 test("blocked browser storage keeps saving for the page view", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } });

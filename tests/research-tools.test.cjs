@@ -165,6 +165,15 @@ test("exports keep their source labels and disclaimer, and defuse spreadsheet fo
   assert.equal(comparisonRows([getAsset("NVDA")])[0].review_status, "unreviewed");
 });
 
+test("an observed quote with an unusable timestamp exports without an observation time", () => {
+  const nvda = toCardData(getAsset("NVDA"));
+  for (const updatedAt of [undefined, NaN, Infinity, 0, -1, 1.5, 8_640_000_000_000_001]) {
+    const [row] = explorerRows([nvda], { NVDA: { ...quote("finnhub"), updatedAt } });
+    assert.equal(row.price_observed_at, null, String(updatedAt));
+    assert.equal(row.price_source, "Finnhub");
+  }
+});
+
 test("the comparison export route serves files and rejects bad input", async () => {
   const { GET } = load("app/compare/export/route.ts");
   const csv = await GET(new Request("http://localhost/compare/export?symbols=NVDA&symbols=ceg"));

@@ -6,6 +6,7 @@ import { ImageResponse } from "next/og";
 import { toReviewStatus } from "@/lib/card";
 import { getCategory } from "@/lib/categories";
 import { FACTORS } from "@/lib/explorer";
+import { isDarkMark } from "@/lib/marks";
 import type { Asset } from "@/lib/types";
 
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
@@ -14,10 +15,6 @@ const INK = "#000000";
 const MUTED = "#5c5c5c";
 const MARK = "#000000";
 const LINE = "#e2e2e2";
-// Light-on-transparent logos that require a dark tile (kept in sync with app/globals.css).
-const DARK_MARKS = new Set([
-  "CEG", "AMZN", "QQQ", "SMH", "AXIA3.SA", "ANET", "MRVL", "IBM", "CDNS", "ABBV", "CAT", "UNH", "ARKQ", "ARKK", "V",
-]);
 
 async function logo(symbol: string) {
   const data = await readFile(join(process.cwd(), "public/logos", symbol.toLowerCase() + ".png"), "base64");
@@ -25,7 +22,7 @@ async function logo(symbol: string) {
 }
 
 function LogoMark({ symbol, src, size, radius, pad }: { symbol: string; src: string; size: number; radius: number; pad: number }) {
-  const dark = DARK_MARKS.has(symbol);
+  const dark = isDarkMark(symbol);
   return (
     <div
       style={{

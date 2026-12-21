@@ -17,8 +17,9 @@ export const CATALOG_DATE = "2026-10-12";
 
 export function mergeCatalog(researchAssets: Asset[]): Asset[] {
   const assets = researchAssets.map((asset) => ({ ...asset }));
+  const researchBySymbol = new Map(assets.map((asset) => [asset.symbol, asset]));
   for (const entry of CATALOG) {
-    const existing = assets.find((asset) => asset.symbol === entry.symbol);
+    const existing = researchBySymbol.get(entry.symbol);
     if (existing) {
       existing.catalog = entry;
       existing.alsoIn = [...new Set([...(existing.alsoIn ?? []), ...entry.listings.map((listing) => listing.category)])].filter((category) => category !== existing.category);
