@@ -123,16 +123,15 @@ The themes add up to more than 234 because an asset can belong to several. Most 
 ## Where the data comes from
 
 ```mermaid
-flowchart LR
-    page["Page<br/>asks for the assets on screen"] --> api["/api/quotes"]
+flowchart TB
+    page["Page asks for the assets on screen"] --> api["/api/quotes"]
     api -->|Crypto| cg["CoinGecko"]
     api -->|US-listed stocks and ETFs| fh["Finnhub"]
-    api -->|International listings| sim["Simulator"]
+    api -->|International listings| sim["Simulated price<br/>hatched and labeled"]
     cg -->|valid quote| obs["Observed price<br/>provider and UTC time"]
     fh -->|valid quote| obs
     cg -.->|unavailable| sim
     fh -.->|unavailable or no key| sim
-    sim --> lab["Simulated price<br/>hatched and labeled"]
 ```
 
 | Data | Source | If it is unavailable |
