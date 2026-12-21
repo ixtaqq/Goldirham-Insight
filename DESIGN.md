@@ -61,6 +61,8 @@ Tokens: `--ease-out` `cubic-bezier(0.16, 1, 0.3, 1)`; durations 120 / 180 / 260 
   prices never flash), and the research desk re-deals with a capped 30ms stagger after a
   ranking or filter change. Typing and blend steps update in place.
 - Animate `transform`, `opacity`, colour and `clip-path`; no layout properties.
+- The comparison tray slides up once when the first asset is added; under reduced motion it
+  appears in place.
 - `prefers-reduced-motion`: no rotation, bloom, stagger or hover lift; colour and opacity
   feedback stay.
 

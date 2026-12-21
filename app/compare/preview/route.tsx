@@ -1,4 +1,5 @@
-import { comparisonPreviewHref, resolveComparison } from "@/lib/compare";
+import { resolveComparison } from "@/lib/compare";
+import { comparisonPreviewHref } from "@/lib/compare-links";
 import { renderComparisonImage } from "@/lib/share-image";
 
 // Review status can change without a URL change, so previews are cached briefly instead of ImageResponse's immutable year.

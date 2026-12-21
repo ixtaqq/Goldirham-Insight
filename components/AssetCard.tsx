@@ -6,6 +6,7 @@ import { getCategory } from "@/lib/categories";
 import { formatPrice, sourceLabel } from "@/lib/utils";
 import { useMarket, useQuote } from "./LiveMarketProvider";
 import { AssetMark } from "./AssetMark";
+import { CompareButton } from "./CompareButton";
 import { QuoteChange } from "./QuoteChange";
 import { ResearchStatus } from "./ResearchStatus";
 import { ScoreBars } from "./ScoreBars";
@@ -17,7 +18,7 @@ export function AssetCard({ data, blend }: { data: CardData; blend?: number }) {
   const quote = useQuote(data.symbol);
   const { error } = useMarket();
   const theme = getCategory(data.category)?.name;
-  // The save button sits beside the link, not inside it: a button nested in a link is invalid.
+  // The buttons sit beside the link, not inside it: a button nested in a link is invalid.
   return (
     <div className="asset-card-shell">
     <Link href={"/asset/" + data.symbol} className="asset-card" data-denom={data.category}>
@@ -43,7 +44,7 @@ export function AssetCard({ data, blend }: { data: CardData; blend?: number }) {
         <span className="card-tier">{data.tier ? "Tier " + data.tier + " research" : "Research pending"}</span>
       </div>
     </Link>
-    <WatchButton symbol={data.symbol} className="card-watch" />
+    <div className="card-actions"><CompareButton symbol={data.symbol} /><WatchButton symbol={data.symbol} /></div>
     </div>
   );
 }

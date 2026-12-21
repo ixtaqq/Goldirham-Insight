@@ -5,7 +5,8 @@ import { AssetMark } from "@/components/AssetMark";
 import { ResearchRecord } from "@/components/ResearchRecord";
 import { ASSETS } from "@/lib/assets";
 import { getCategory } from "@/lib/categories";
-import { blendSensitivity, comparisonExportHref, comparisonHref, comparisonPreviewHref, MAX_COMPARISON_ASSETS, resolveComparison } from "@/lib/compare";
+import { blendSensitivity, resolveComparison } from "@/lib/compare";
+import { comparisonExportHref, comparisonHref, comparisonPreviewHref, MAX_COMPARISON_ASSETS } from "@/lib/compare-links";
 import { MAX_WEIGHT } from "@/lib/explorer";
 import { SHARE_IMAGE_SIZE } from "@/lib/share-image";
 

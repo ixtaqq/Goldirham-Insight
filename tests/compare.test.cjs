@@ -2,7 +2,8 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const load = require("./load-ts.cjs");
 
-const { resolveComparison, comparisonHref, comparisonPreviewHref } = load("lib/compare.ts");
+const { resolveComparison } = load("lib/compare.ts");
+const { comparisonHref, comparisonPreviewHref } = load("lib/compare-links.ts");
 
 test("comparison starts empty and ignores blank form slots", () => {
   for (const input of [undefined, "", ["", " ", ""]]) {

@@ -24,6 +24,20 @@ date, sources, and score rationales through `ResearchRecord`. Each record receiv
 a unique heading ID. On narrow screens only the table scrolls horizontally; row
 labels stay visible.
 
+## Compare tray
+
+Research cards carry a Compare button beside the save button. Queued assets wait in
+a tray, in the order they were added, and its link opens `/compare?symbols=...`.
+`lib/compare-queue.ts` keeps the queue in `sessionStorage`, so it lasts for the tab
+and does not touch the saved list. The comparison page still reads only its URL: the
+tray is hidden there, and the form needs no JavaScript.
+
+`CompareTray` is the last element in the page and uses `position: sticky`. It holds
+the bottom of the window while scrolling and rests below the footer at the end, so
+it covers neither. Client components import the link helpers from
+`lib/compare-links.ts`; importing `lib/compare.ts` would ship every article to the
+browser.
+
 ## Verification plan
 
 - Unit tests: normalization, ordering, limits, invalid input, URL round trips.

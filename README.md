@@ -42,7 +42,7 @@ Goldirham Insight is an educational research and demonstration platform covering
 | **Research desk** | Search by company or ticker, filter by theme or Tier 1, and rank by upside, safety, or AI exposure. Assets listed in more than one theme appear under each. |
 | **Custom blend** | Weight the three scores from 0 to 5 to rank scored assets your way. Catalog entries awaiting scores appear after scored assets and show no invented blend. |
 | **Shareable views** | The URL stores search, filters, ranking, and blend weights, so reloads, shared links, and the Back button restore the same results. |
-| **Asset comparison** | Compare up to three assets side by side on scores, thesis, risks, and review status at [`/compare`](https://goldirham-insight.vercel.app/compare). |
+| **Asset comparison** | Compare up to three assets side by side on scores, thesis, risks, and review status at [`/compare`](https://goldirham-insight.vercel.app/compare). Assets can be queued from any research card; the queue lasts for the browser tab. |
 | **Asset pages** | Research assets show their thesis, scores, and tier. New catalog entries show reference details and pending assessments. Every page includes a research record, source-labeled quote, and chart. |
 | **Asset logos** | Local company, fund, and crypto marks on cards, search results, asset pages, comparisons, and share previews, with source URLs recorded for every asset. |
 | **Share previews** | Generated link previews for the site, every asset, and every comparison. They show scores and review status, never prices. |

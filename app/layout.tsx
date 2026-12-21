@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { LiveMarketProvider } from "@/components/LiveMarketProvider";
+import { CompareTray } from "@/components/CompareTray";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ASSETS } from "@/lib/assets";
@@ -62,6 +63,7 @@ export default function RootLayout({
           <Navbar assets={ASSETS.map(({ symbol, name }) => ({ symbol, name }))} />
           <main id="main-content">{children}</main>
           <Footer />
+          <CompareTray />
         </LiveMarketProvider>
       </body>
     </html>

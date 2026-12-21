@@ -12,7 +12,7 @@ import {
 import { ASSETS, getAsset, getRelated } from "@/lib/assets";
 import { getCategory } from "@/lib/categories";
 import { toCardData } from "@/lib/card";
-import { comparisonHref } from "@/lib/compare";
+import { comparisonHref } from "@/lib/compare-links";
 import { avgScore } from "@/lib/utils";
 import { LivePrice } from "@/components/LivePrice";
 import { LiveChart } from "@/components/LiveChart";
