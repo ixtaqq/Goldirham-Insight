@@ -2,7 +2,7 @@
 
 Notable changes to Goldirham Insight. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.3] - 2026-12-22
 
 ### Added
 
@@ -14,12 +14,7 @@ Notable changes to Goldirham Insight. The format follows [Keep a Changelog](http
 ### Changed
 
 - Quote polls re-filter the research desk only when the live-quotes filter is on.
-
-### Security
-
-- The production Content Security Policy no longer allows scripts, styles, images, fonts, frames or connections from Vercel Toolbar hosts. Preview deployments still do.
-
-## [1.0.3] - Unreleased
+- Node 22 is declared in `package.json` and `.nvmrc`, matching CI. Vercel reads the `package.json` field over its project setting, so production moves from Node 24 to Node 22.
 
 ### Fixed
 
@@ -35,11 +30,8 @@ Notable changes to Goldirham Insight. The format follows [Keep a Changelog](http
 
 ### Security
 
+- The production Content Security Policy no longer allows scripts, styles, images, fonts, frames or connections from Vercel Toolbar hosts. Preview deployments still do.
 - Cleared one critical and eight moderate `npm audit` findings (`cross-spawn`, `semver`, `minimatch` through `typescript-eslint`). Only `semver`, moderate, is also in the production dependency tree, through Next's optional image library `sharp`; the rest is development tooling. See [the advisory record](docs/security/dependency-advisory.md).
-
-### Changed
-
-- Node 22 is declared in `package.json` and `.nvmrc`, matching CI. Vercel reads the `package.json` field over its project setting, so production moves from Node 24 to Node 22.
 
 ## [1.0.2] - 2026-11-24
 
@@ -62,7 +54,7 @@ Notable changes to Goldirham Insight. The format follows [Keep a Changelog](http
 
 First tagged release: the version in production before 1.0.1, at commit `54effd8`.
 
-[1.0.3]: https://github.com/ixtaqq/Goldirham-Insight/compare/v1.0.2...HEAD
+[1.0.3]: https://github.com/ixtaqq/Goldirham-Insight/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/ixtaqq/Goldirham-Insight/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/ixtaqq/Goldirham-Insight/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ixtaqq/Goldirham-Insight/releases/tag/v1.0.0
