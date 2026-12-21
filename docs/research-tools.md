@@ -18,6 +18,7 @@ To move saved assets to another device, use **Export watchlist** on the homepage
 
 | Parameter | Value | Shows |
 | --- | --- | --- |
+| `scored` | `1` | The 26 assets with editorial scores and a thesis. Scored does not mean reviewed. |
 | `live` | `1` | Assets whose current quote comes from CoinGecko or Finnhub |
 | `saved` | `1` | Assets on this browser's watchlist |
 

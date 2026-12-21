@@ -16,6 +16,7 @@
     "test:smoke": "node --test tests/smoke.cjs",
     "test:browser": "playwright test",
     "market:health": "node tools/market-health.cjs",
+    "research:record": "node tools/record-review.cjs",
     "typecheck": "tsc --noEmit --incremental false"
   },
   "dependencies": {

@@ -86,6 +86,7 @@ function ExplorerDesk({ assets, view, adjusted = false, onDraft = () => {}, onCh
   const { symbols: saved } = useWatchlist();
   const themeCounts = useMemo(() => CATEGORIES.map((item) => ({ ...item, count: assets.filter((asset) => inCategory(asset, item.slug)).length })), [assets]);
   const tier1Count = useMemo(() => assets.filter((asset) => asset.tier === 1).length, [assets]);
+  const scoredCount = useMemo(() => assets.filter((asset) => asset.scores).length, [assets]);
   const liveCount = useMemo(() => exploreAssets(assets, { ...DEFAULT_VIEW, live: true }, { quotes }).length, [assets, quotes]);
   // Quotes change on every poll but affect the results only under the live filter.
   const filterQuotes = view.live ? quotes : undefined;
@@ -93,7 +94,7 @@ function ExplorerDesk({ assets, view, adjusted = false, onDraft = () => {}, onCh
   const rows = () => explorerRows(filtered, quotes);
   const term = view.query.trim();
   // A new ranking or filter re-deals the cards; typing and blend steps update them in place.
-  const dealKey = `${view.ranking}:${view.category}:${view.tier1}:${view.live}:${view.saved}`;
+  const dealKey = `${view.ranking}:${view.category}:${view.tier1}:${view.scored}:${view.live}:${view.saved}`;
   const [deal, setDeal] = useState({ key: dealKey, changed: false });
   if (deal.key !== dealKey) setDeal({ key: dealKey, changed: true });
 
@@ -108,6 +109,7 @@ function ExplorerDesk({ assets, view, adjusted = false, onDraft = () => {}, onCh
           <div className="chip-row">
             <div className="chips" role="group" aria-label="Filter by theme">{themeCounts.map((item) => <button key={item.slug} className="chip" data-denom={item.slug} aria-pressed={view.category === item.slug} onClick={() => onChange({ category: view.category === item.slug ? "all" : item.slug })}>{item.name}<span className="n">{item.count}</span></button>)}</div>
             <div className="chips" role="group" aria-label="Filter by tier"><button className="chip" aria-pressed={view.tier1} onClick={() => onChange({ tier1: !view.tier1 })}>Tier 1 only<span className="n">{tier1Count}</span></button></div>
+            <div className="chips" role="group" aria-label="Filter by scores"><button className="chip" aria-pressed={view.scored} onClick={() => onChange({ scored: !view.scored })}>Scored only<span className="n">{scoredCount}</span></button></div>
             <div className="chips" role="group" aria-label="Filter by availability">
               <button className="chip" aria-pressed={view.live} onClick={() => onChange({ live: !view.live })}>Live quotes only<span className="n">{liveCount}</span></button>
               <button className="chip" aria-pressed={view.saved} onClick={() => onChange({ saved: !view.saved })}>Saved<span className="n">{saved.length}</span></button>

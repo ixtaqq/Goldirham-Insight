@@ -10,6 +10,7 @@ A link that carries a view opens at the desk.
 | `category` | A catalog category slug | All themes |
 | `rank` | `upside`, `safety`, `ai`, `custom` | Featured order |
 | `tier` | `1` | All tiers |
+| `scored` | `1` | Scored and unscored assets |
 | `w` | Upside, safety, and AI exposure weights from 0 to 5, such as `3-1-2`; only with `rank=custom` | `3-3-3` |
 
 Examples: `/?category=crypto&rank=safety&tier=1#markets` and

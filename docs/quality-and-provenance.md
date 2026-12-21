@@ -88,6 +88,38 @@ open in a new tab and are labeled accordingly. React escapes text; no raw HTML
 rendering is used. Catalog tests reject incomplete reviews, invalid dates,
 non-HTTPS sources, unknown categories and out-of-range scores.
 
+### Check a review or revision before adding it
+
+Write the entry as JSON, using details that already exist:
+
+```json
+{
+  "kind": "review",
+  "symbol": "NVDA",
+  "reviewedBy": "",
+  "reviewedAt": "",
+  "sources": [{ "title": "", "url": "" }],
+  "scoreRationale": { "upside": "", "safety": "", "aiExposure": "" }
+}
+```
+
+A revision uses `"kind": "revision"` with `date`, `revisedBy`, `summary`, `sources` and
+optional `scoreChanges`, such as `{ "safety": { "from": 7, "to": 7.5 } }`. Then run:
+
+```powershell
+npm.cmd run research:record -- entry.json
+npm.cmd run research:record -- --check
+```
+
+The first command prints TypeScript to paste into the asset in `lib/research-assets.ts`,
+newest revision first. It fills in nothing: an incomplete file lists every problem and
+exits with status 1. It rejects placeholder names and text, dates that are not real or
+are later than today in UTC, links that are not HTTPS or point to a homepage, missing
+rationales, and scores outside 0 to 10. A link that looks like a landing page, such as
+`/en`, is a warning. `--check` applies the same rules to entries already recorded, and
+`tests/editorial-cli.test.cjs` runs that check in CI. The command loads TypeScript
+directly, so it needs Node 22.18 or later.
+
 These checks validate structure, not the truth of financial claims or whether a
 source actually supports a statement. That remains editorial work. Never insert
 placeholder identities, today's date or unrelated citations just to obtain a

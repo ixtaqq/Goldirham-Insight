@@ -248,7 +248,7 @@ export function hasStockFeed(): boolean {
 }
 
 /**
- * Stock quotes for many symbols. Symbols never observed, then the longest unobserved, get the request
+ * Stock quotes for many symbols. Symbols never requested, then those requested longest ago, get the request
  * budget first; a symbol the budget or provider cannot refresh keeps its last observed quote for
  * STOCK_RETENTION_MS.
  */

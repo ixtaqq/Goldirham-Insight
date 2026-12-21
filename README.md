@@ -48,6 +48,7 @@ Goldirham Insight is an educational research and demonstration platform covering
 | **Share previews** | Generated link previews for the site, every asset, and every comparison. They show scores and review status, never prices. |
 | **Live desk** | A market quote band where observed prices flash when they move, a feed of the day's largest moves, a featured-asset specimen panel, a framework scorecard, and header search (press `/`) that opens any asset's research directly. |
 | **Watchlist** | Save assets in the browser and filter the desk to them. Nothing is sent anywhere and there is no sync, but a reader can export the list as a file and import it on another device, where it is merged with what is already saved. |
+| **Scored filter** | Show only the 26 assets with editorial scores, at [`/?scored=1`](https://goldirham-insight.vercel.app/?scored=1#markets). |
 | **Live quotes filter** | Show only assets whose current quote comes from a market feed. |
 | **Feed status** | [`/status`](https://goldirham-insight.vercel.app/status) lists each quote's source, age, and why it is simulated. A closed market's last price, including on scheduled NYSE holidays and 1:00 pm early closes, is not treated as a fault. |
 | **Blend sensitivity** | Comparisons show who leads across all 215 weightings of the three scores. |
@@ -169,6 +170,7 @@ Never expose either key through a `NEXT_PUBLIC_` variable.
 | `npm run lint` | ESLint with the Next.js config |
 | `npm run typecheck` | TypeScript, no emit |
 | `npm test` | Market adapters, route handlers, catalog provenance, explorer and comparison logic, with mocked providers. Tests transpile TypeScript without type checking, so run `typecheck` too. |
+| `npm run research:record -- --check` | Recorded reviews and revisions, against the provenance rules |
 | `npm run build` | Production build |
 | `npm run test:smoke` | All content routes, review disclosures, simulated market routes, and share-preview metadata against a temporary production server |
 | `npm run test:browser` | Playwright interaction suite against a production server on port 3101 |
@@ -185,7 +187,7 @@ components/       UI components: research desk, cards, charts, ticker, live mark
 lib/              Catalog (assets, categories), explorer and comparison logic, market adapters
 public/logos/     Asset logos with provenance records
 tests/            Node unit and smoke tests; tests/browser holds the Playwright suite
-tools/            Catalog importer, logo downloader, log summarizer, and ESLint glob adapter
+tools/            Catalog importer, logo downloader, log summarizer, review checker, and ESLint glob adapter
 docs/             Design notes, reviews, and operational guides
 ```
 

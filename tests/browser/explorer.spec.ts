@@ -47,6 +47,36 @@ test("ranking, theme, and tier choices are restored by reload and Back", async (
   await expect(desk(page).getByRole("status")).toHaveText("234 assets to explore");
 });
 
+test("the scored filter is counted, shareable and restored by reload, Back and Forward", async ({ page }) => {
+  await page.goto("/");
+  const chip = desk(page).getByRole("group", { name: "Filter by scores" }).getByRole("button", { name: /^Scored only/ });
+  await expect(chip).toContainText("26");
+  await chip.click();
+  await expect(page).toHaveURL("/?scored=1#markets");
+  await expect(desk(page).getByRole("status")).toHaveText("26 assets to explore");
+  await desk(page).getByRole("button", { name: "Explore all 26 assets" }).click();
+  await expect(cards(page)).toHaveCount(26);
+  await expect(cards(page).filter({ hasText: "Scores pending research" })).toHaveCount(0);
+
+  await page.reload();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await expect(desk(page).getByRole("status")).toHaveText("26 assets to explore");
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+  await expect(chip).toHaveAttribute("aria-pressed", "false");
+  await expect(desk(page).getByRole("status")).toHaveText("234 assets to explore");
+  await page.goForward();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a shared scored link opens filtered, and an unusable value shows the notice", async ({ page }) => {
+  await page.goto("/?category=crypto&scored=1#markets");
+  await expect(desk(page).getByRole("status")).toHaveText("5 assets to explore");
+  await page.goto("/?scored=yes");
+  await expect(desk(page).getByText("Some settings in this link were not recognized, so their defaults are shown.")).toBeVisible();
+  await expect(desk(page).getByRole("status")).toHaveText("234 assets to explore");
+});
+
 test("search updates the link without adding a history entry per keystroke", async ({ page }) => {
   await page.goto("/");
   await control(page, "Rank research", "Safest").click();
@@ -145,9 +175,10 @@ test("the prerendered desk lists research without JavaScript", async ({ browser 
 for (const width of [320, 768, 1001, 1440]) {
   test(`explorer controls fit without page overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/?category=crypto&rank=safety&tier=1#markets");
+    await page.goto("/?category=crypto&rank=safety&tier=1&scored=1#markets");
     await expect(cards(page)).toHaveCount(2);
     await expect(desk(page).getByRole("button", { name: /^Tier 1 only/ })).toBeVisible();
+    await expect(desk(page).getByRole("button", { name: /^Scored only/ })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBe(0);
   });
