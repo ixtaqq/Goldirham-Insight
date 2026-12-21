@@ -81,12 +81,24 @@ test("a link with an unscored asset says so and waits for the missing weight", a
   await expect(results(page)).toBeVisible();
 });
 
-test("the header keeps room for a scrollbar at its narrowest desktop width", async ({ page }) => {
+test("the header holds a scrollbar and wider letters at its narrowest desktop width", async ({ page }) => {
   await page.setViewportSize({ width: 1001, height: 800 });
   await page.goto("/sleeve");
-  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Sleeve" })).toHaveAttribute("aria-current", "page");
-  const spare = await page.locator(".nav-inner").evaluate((nav) => nav.querySelector(".nav-actions")!.getBoundingClientRect().left - nav.querySelector(".nav-links")!.getBoundingClientRect().right - parseFloat(getComputedStyle(nav).columnGap));
-  expect(spare).toBeGreaterThanOrEqual(17);
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(nav.getByRole("link", { name: "Sleeve" })).toHaveAttribute("aria-current", "page");
+  // A classic scrollbar takes up to 17px, and some systems draw the same text wider.
+  await page.addStyleTag({ content: "body { width: calc(100vw - 17px); } .nav-links { letter-spacing: 0.4px; }" });
+  const { spill, overlap, search } = await nav.evaluate((element) => {
+    const box = (selector: string) => element.querySelector(selector)!.getBoundingClientRect();
+    return {
+      spill: box(".nav-actions").right - (element.getBoundingClientRect().right - parseFloat(getComputedStyle(element).paddingRight)),
+      overlap: box(".nav-links").right - box(".nav-actions").left,
+      search: box(".nav-search").width,
+    };
+  });
+  expect(spill).toBeLessThanOrEqual(0.5);
+  expect(overlap).toBeLessThanOrEqual(0);
+  expect(search).toBeGreaterThanOrEqual(110);
 });
 
 test("ten assets fit every width, the eleventh is refused, and exports carry the disclaimer", async ({ page }) => {
