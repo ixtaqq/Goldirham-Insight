@@ -10,6 +10,8 @@ export function generateStaticParams() {
   return ASSETS.map((asset) => ({ symbol: asset.symbol }));
 }
 
+export const dynamicParams = false;
+
 export default async function Image({ params }: { params: Promise<{ symbol: string }> }) {
   const asset = getAsset((await params).symbol);
   if (!asset) notFound();

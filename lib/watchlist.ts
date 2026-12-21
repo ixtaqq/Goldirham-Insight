@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { browserStore } from "@/lib/browser-store";
 import type { CardData } from "@/lib/card";
 
 /** Research-change notices are opt-in. `enabledAt` is the baseline: only later revisions raise a notice. */
@@ -114,47 +115,8 @@ export function pendingNotices(cards: readonly CardData[], saved: readonly strin
   });
 }
 
-// Storage can be missing or blocked, so a failed read or write leaves the choice in memory for this page view.
-function localStore<T>(key: string, parse: (raw: string | null) => T, empty: T) {
-  let value: T | undefined;
-  const listeners = new Set<() => void>();
-  const read = () => {
-    try {
-      return window.localStorage.getItem(key);
-    } catch {
-      return null;
-    }
-  };
-  const onStorage = (event: StorageEvent) => {
-    if (event.key !== key) return;
-    value = parse(event.newValue);
-    listeners.forEach((listener) => listener());
-  };
-  return {
-    empty,
-    get: () => (value ??= parse(read())),
-    set(next: T) {
-      value = next;
-      try {
-        window.localStorage.setItem(key, JSON.stringify(next));
-      } catch {
-        // Kept in memory only.
-      }
-      listeners.forEach((listener) => listener());
-    },
-    subscribe(listener: () => void) {
-      if (!listeners.size) window.addEventListener("storage", onStorage);
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-        if (!listeners.size) window.removeEventListener("storage", onStorage);
-      };
-    },
-  };
-}
-
-const watchlist = localStore("goldirham:watchlist", parseWatchlist, NO_SYMBOLS);
-const notices = localStore("goldirham:research-notices", parseNoticeSettings, NOTICES_OFF);
+const watchlist = browserStore("localStorage", "goldirham:watchlist", parseWatchlist, NO_SYMBOLS);
+const notices = browserStore("localStorage", "goldirham:research-notices", parseNoticeSettings, NOTICES_OFF);
 
 export function useWatchlist() {
   const symbols = useSyncExternalStore(watchlist.subscribe, watchlist.get, () => watchlist.empty);

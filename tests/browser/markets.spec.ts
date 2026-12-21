@@ -251,6 +251,33 @@ test("a simulated chart is shown as percent change and an observed chart in doll
   await expect(page.getByText("Shown as percent change from the first point")).toHaveCount(0);
 });
 
+for (const [symbol, low, high, axisLabel] of [["PEPE", 0.0000004123, 0.0000004289, /^0\.0000004\d+$/], ["HTX", 0.000001298, 0.000001351, /^0\.0000013\d*$/]] as const) {
+  test(`an observed ${symbol} chart labels its axis with non-zero prices`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    // The axis is drawn on a canvas, so its labels are read as they are painted.
+    await page.addInitScript(() => {
+      const painted: string[] = [];
+      Object.assign(window, { painted });
+      const fillText = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (...args) {
+        painted.push(String(args[0]));
+        return fillText.apply(this, args);
+      };
+    });
+    await page.route("**/api/chart?**", (route) => {
+      const { searchParams } = new URL(route.request().url());
+      return route.fulfill({ json: { symbol: searchParams.get("symbol"), range: searchParams.get("range"), source: "coingecko", points: [{ time: 1791417600, value: low }, { time: 1791504000, value: high }] } });
+    });
+    await page.goto(`/asset/${symbol}`);
+    await expect(page.getByText("CoinGecko · Price history")).toBeVisible();
+    const prices = () => page.evaluate(() => (window as unknown as { painted: string[] }).painted.filter((text) => /^\d+\.\d+$/.test(text)));
+    await expect.poll(async () => (await prices()).filter((text) => axisLabel.test(text)).length).toBeGreaterThan(1);
+    expect(new Set((await prices()).slice(-4)).size).toBeGreaterThan(1);
+    expect(errors).toEqual([]);
+  });
+}
+
 test("rapid chart ranges ignore an older delayed response", async ({ page }) => {
   let release: (() => void) | undefined;
   const delayed = new Promise<void>((resolve) => { release = resolve; });

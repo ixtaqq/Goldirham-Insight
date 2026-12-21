@@ -10,7 +10,7 @@ selected order. The form also works without JavaScript.
 Two independent design reviews considered a client-side URL-driven picker and a
 server-rendered GET form. The GET form was selected: 26 catalog entries fit native
 select controls, existing research components render on the server, and the URL
-is the only saved state. The trade-off is a navigation on submission instead of
+is the only saved state of this page. The trade-off is a navigation on submission instead of
 instant updates. Reading Next.js `searchParams` makes this route dynamic.
 
 `lib/compare.ts` resolves repeated or comma-separated `symbols` parameters against
@@ -23,6 +23,20 @@ No reviewed attribution is created. Actual reviewed entries display their review
 date, sources, and score rationales through `ResearchRecord`. Each record receives
 a unique heading ID. On narrow screens only the table scrolls horizontally; row
 labels stay visible.
+
+## Compare tray
+
+Research cards carry a Compare button beside the save button. Queued assets wait in
+a tray, in the order they were added, and its link opens `/compare?symbols=...`.
+`lib/compare-queue.ts` keeps the queue in `sessionStorage`, so it lasts for the tab
+and does not touch the saved list. The comparison page still reads only its URL: the
+tray is hidden there, and the form needs no JavaScript.
+
+`CompareTray` is the last element in the page and uses `position: sticky`. It holds
+the bottom of the window while scrolling and rests below the footer at the end, so
+it covers neither. Client components import the link helpers from
+`lib/compare-links.ts`; importing `lib/compare.ts` would ship every article to the
+browser.
 
 ## Verification plan
 

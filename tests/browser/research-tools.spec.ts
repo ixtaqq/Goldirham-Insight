@@ -145,6 +145,17 @@ test("a watchlist file imports when browser storage is blocked", async ({ page }
   await expect(desk(page).getByRole("button", { name: "Save NVDA", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("clearing browser storage in another tab resets saved assets here", async ({ page, context }) => {
+  await page.goto("/");
+  await desk(page).getByRole("button", { name: "Save NVDA", exact: true }).click();
+  await expect(desk(page).getByRole("button", { name: /^Saved/ })).toContainText("1");
+  const other = await context.newPage();
+  await other.goto("/robots.txt");
+  await other.evaluate(() => localStorage.clear());
+  await expect(desk(page).getByRole("button", { name: /^Saved/ })).toContainText("0");
+  await expect(desk(page).getByRole("button", { name: "Save NVDA", exact: true })).toHaveAttribute("aria-pressed", "false");
+});
+
 test("blocked browser storage keeps saving for the page view", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } });
@@ -187,6 +198,24 @@ test("feed status reports a failed quote request instead of an empty table", asy
   await page.goto("/status");
   await expect(page.getByRole("status").filter({ hasText: "Quotes unavailable. Retrying…" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Quote status for each asset" })).toHaveCount(0);
+});
+
+test("navigating from an asset page to feed status waits for the full quote batch", async ({ page }) => {
+  let releaseStatus: (() => void) | undefined;
+  const heldStatus = new Promise<void>((resolve) => { releaseStatus = resolve; });
+  await page.route("**/api/quotes?**", async (route) => {
+    const symbols = new URL(route.request().url()).searchParams.get("symbols")?.split(",") ?? [];
+    if (symbols.length > 10) await heldStatus;
+    await route.fulfill({ json: { quotes: symbols.length > 10 ? QUOTES : [QUOTES[0]] } });
+  });
+  await page.goto("/asset/NVDA");
+  await expect(page.getByText("$100.00")).toBeVisible();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Feed status" }).click();
+  await expect(page).toHaveURL("/status");
+  await expect(page.getByRole("status").filter({ hasText: "Loading feed status…" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Quote status for each asset" })).toHaveCount(0);
+  releaseStatus?.();
+  await expect(page.locator(".feed-summary")).toContainText("2 of 4");
 });
 
 test.describe("without JavaScript", () => {

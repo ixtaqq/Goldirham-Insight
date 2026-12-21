@@ -1,30 +1,21 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, Download, Search, Upload } from "lucide-react";
 import type { CardData } from "@/lib/card";
 import { CATEGORIES } from "@/lib/categories";
+import { download } from "@/lib/download";
 import { composite, DEFAULT_VIEW, explorerHref, exploreAssets, FACTORS, inCategory, MAX_QUERY_LENGTH, MAX_WEIGHT, parseExplorerView, RANKINGS, type ExplorerView, type Weights } from "@/lib/explorer";
 import { explorerRows, toCsv, toJson } from "@/lib/export";
+import { useLinkedView } from "@/lib/linked-view";
 import { exportWatchlist, importMessage, useWatchlist, WATCHLIST_FILE_LIMIT } from "@/lib/watchlist";
 import { AssetCard } from "./AssetCard";
 import { useMarket } from "./LiveMarketProvider";
 import { ResearchNotices } from "./ResearchNotices";
 
-const DRAFT_SYNC_DELAY = 250;
-
 /** Values that change on every keystroke or slider step; the URL catches up after a pause. */
 type Draft = Pick<ExplorerView, "query" | "weights">;
-
-function download(name: string, type: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 // The homepage is prerendered, so the default desk is the static HTML until search params are read on the client.
 // That placeholder is replaced by the linked desk, so its controls stay disabled rather than accept input that would be lost.
@@ -37,39 +28,8 @@ export function AssetExplorer({ assets }: { assets: CardData[] }) {
 
 function LinkedExplorer({ assets }: { assets: CardData[] }) {
   const { view: linked, adjusted } = parseExplorerView(useSearchParams());
-  const linkedHref = explorerHref(linked);
-  // The view lives here and the URL follows it. Next applies history writes in a transition, so
-  // useSearchParams lags them; it replaces the view only when the URL changes to one this component
-  // did not write (Back, Forward, or a link elsewhere on the page).
-  const [state, setState] = useState(() => ({ view: linked, seen: linkedHref, written: linkedHref }));
-  if (linkedHref !== state.seen) {
-    setState({ view: linkedHref === state.written ? state.view : linked, seen: linkedHref, written: linkedHref });
-  }
-  const { view, written } = state;
-  const href = explorerHref(view);
-
-  useEffect(() => {
-    if (href === written) return;
-    const timer = setTimeout(() => {
-      setState((current) => ({ ...current, written: href }));
-      history.replaceState(null, "", href);
-    }, DRAFT_SYNC_DELAY);
-    return () => clearTimeout(timer);
-  }, [href, written]);
-
-  const change = (next: Partial<ExplorerView>) => {
-    const target = { ...view, ...next };
-    const targetHref = explorerHref(target);
-    if (targetHref === href) return;
-    // Settle a pending keystroke or slider step into the current entry so Back returns to it.
-    if (href !== written) history.replaceState(null, "", href);
-    setState((current) => ({ ...current, view: target, written: targetHref }));
-    history.pushState(null, "", targetHref);
-  };
-
-  const draft = (next: Partial<Draft>) => setState((current) => ({ ...current, view: { ...current.view, ...next } }));
-
-  return <ExplorerDesk assets={assets} view={view} adjusted={adjusted && linkedHref === written} onDraft={draft} onChange={change} />;
+  const { view, settled, draft, change } = useLinkedView(linked, explorerHref);
+  return <ExplorerDesk assets={assets} view={view} adjusted={adjusted && settled} onDraft={draft} onChange={change} />;
 }
 
 function ExplorerDesk({ assets, view, adjusted = false, onDraft = () => {}, onChange = () => {} }: {
@@ -84,11 +44,17 @@ function ExplorerDesk({ assets, view, adjusted = false, onDraft = () => {}, onCh
   const showAll = expandedFor === href;
   const { quotes, ready } = useMarket();
   const { symbols: saved } = useWatchlist();
-  const filtered = exploreAssets(assets, view, { quotes, saved });
+  const themeCounts = useMemo(() => CATEGORIES.map((item) => ({ ...item, count: assets.filter((asset) => inCategory(asset, item.slug)).length })), [assets]);
+  const tier1Count = useMemo(() => assets.filter((asset) => asset.tier === 1).length, [assets]);
+  const scoredCount = useMemo(() => assets.filter((asset) => asset.scores).length, [assets]);
+  const liveCount = useMemo(() => exploreAssets(assets, { ...DEFAULT_VIEW, live: true }, { quotes }).length, [assets, quotes]);
+  // Quotes change on every poll but affect the results only under the live filter.
+  const filterQuotes = view.live ? quotes : undefined;
+  const filtered = useMemo(() => exploreAssets(assets, view, { quotes: filterQuotes, saved }), [assets, view, filterQuotes, saved]);
   const rows = () => explorerRows(filtered, quotes);
   const term = view.query.trim();
   // A new ranking or filter re-deals the cards; typing and blend steps update them in place.
-  const dealKey = `${view.ranking}:${view.category}:${view.tier1}:${view.live}:${view.saved}`;
+  const dealKey = `${view.ranking}:${view.category}:${view.tier1}:${view.scored}:${view.live}:${view.saved}`;
   const [deal, setDeal] = useState({ key: dealKey, changed: false });
   if (deal.key !== dealKey) setDeal({ key: dealKey, changed: true });
 
@@ -101,10 +67,11 @@ function ExplorerDesk({ assets, view, adjusted = false, onDraft = () => {}, onCh
         <div className="desk-controls">
           <div className="segmented" role="group" aria-label="Rank research">{RANKINGS.map((item) => <button key={item.id} aria-pressed={view.ranking === item.id} onClick={() => onChange({ ranking: item.id })}>{item.label}</button>)}</div>
           <div className="chip-row">
-            <div className="chips" role="group" aria-label="Filter by theme">{CATEGORIES.map((item) => <button key={item.slug} className="chip" data-denom={item.slug} aria-pressed={view.category === item.slug} onClick={() => onChange({ category: view.category === item.slug ? "all" : item.slug })}>{item.name}<span className="n">{assets.filter((asset) => inCategory(asset, item.slug)).length}</span></button>)}</div>
-            <div className="chips" role="group" aria-label="Filter by tier"><button className="chip" aria-pressed={view.tier1} onClick={() => onChange({ tier1: !view.tier1 })}>Tier 1 only<span className="n">{assets.filter((asset) => asset.tier === 1).length}</span></button></div>
+            <div className="chips" role="group" aria-label="Filter by theme">{themeCounts.map((item) => <button key={item.slug} className="chip" data-denom={item.slug} aria-pressed={view.category === item.slug} onClick={() => onChange({ category: view.category === item.slug ? "all" : item.slug })}>{item.name}<span className="n">{item.count}</span></button>)}</div>
+            <div className="chips" role="group" aria-label="Filter by tier"><button className="chip" aria-pressed={view.tier1} onClick={() => onChange({ tier1: !view.tier1 })}>Tier 1 only<span className="n">{tier1Count}</span></button></div>
+            <div className="chips" role="group" aria-label="Filter by scores"><button className="chip" aria-pressed={view.scored} onClick={() => onChange({ scored: !view.scored })}>Scored only<span className="n">{scoredCount}</span></button></div>
             <div className="chips" role="group" aria-label="Filter by availability">
-              <button className="chip" aria-pressed={view.live} onClick={() => onChange({ live: !view.live })}>Live quotes only<span className="n">{exploreAssets(assets, { ...DEFAULT_VIEW, live: true }, { quotes }).length}</span></button>
+              <button className="chip" aria-pressed={view.live} onClick={() => onChange({ live: !view.live })}>Live quotes only<span className="n">{liveCount}</span></button>
               <button className="chip" aria-pressed={view.saved} onClick={() => onChange({ saved: !view.saved })}>Saved<span className="n">{saved.length}</span></button>
             </div>
           </div>
@@ -129,6 +96,7 @@ function ExplorerDesk({ assets, view, adjusted = false, onDraft = () => {}, onCh
 // The file is read as text and only ever parsed as JSON; nothing in it is rendered except the counts in the message.
 function WatchlistTransfer({ assets }: { assets: CardData[] }) {
   const { symbols, importText } = useWatchlist();
+  const knownSymbols = useMemo(() => new Set(assets.map((asset) => asset.symbol)), [assets]);
   const [message, setMessage] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const choose = (file: File) => {
@@ -138,7 +106,7 @@ function WatchlistTransfer({ assets }: { assets: CardData[] }) {
       return;
     }
     file.text().then(
-      (text) => setMessage(importMessage(importText(text, new Set(assets.map((asset) => asset.symbol))))),
+      (text) => setMessage(importMessage(importText(text, knownSymbols))),
       () => setMessage(importMessage({ ok: false, reason: "not-json" })),
     );
   };

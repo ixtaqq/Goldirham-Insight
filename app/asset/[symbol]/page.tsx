@@ -12,7 +12,7 @@ import {
 import { ASSETS, getAsset, getRelated } from "@/lib/assets";
 import { getCategory } from "@/lib/categories";
 import { toCardData } from "@/lib/card";
-import { comparisonHref } from "@/lib/compare";
+import { comparisonHref } from "@/lib/compare-links";
 import { avgScore } from "@/lib/utils";
 import { LivePrice } from "@/components/LivePrice";
 import { LiveChart } from "@/components/LiveChart";
@@ -126,9 +126,13 @@ export default async function AssetPage(props: { params: Promise<{ symbol: strin
               </ul>
             </RailSection>
             <RailSection icon={<Check size={16} aria-hidden="true" />} title="Why it wins">
-              <ul className="rail-list">
-                {asset.whyItWins.map((w, i) => <li key={i}><Check size={15} className="icon-gain" aria-hidden="true" />{w}</li>)}
-              </ul>
+              {asset.whyItWins.length > 0 ? (
+                <ul className="rail-list">
+                  {asset.whyItWins.map((w, i) => <li key={i}><Check size={15} className="icon-gain" aria-hidden="true" />{w}</li>)}
+                </ul>
+              ) : (
+                <p>Not assessed — investment thesis pending research.</p>
+              )}
             </RailSection>
             <RailSection icon={<Target size={16} aria-hidden="true" />} title="Stage of the cycle">
               <p>{asset.stage}</p>

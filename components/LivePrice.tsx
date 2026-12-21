@@ -22,7 +22,7 @@ export function LivePrice({
   return (
     <div>
       <div className="live-price-row">
-        <span className="quote-figure live-price" key={tick.count} data-source={quote?.source} data-tick={tick.dir}>
+        <span className="quote-figure live-price" key={tick.count} data-source={quote?.source ?? "simulated"} data-tick={tick.dir}>
           {formatPrice(price)}
         </span>
         {quote && <QuoteChange changePct={quote.changePct} change={change} />}

@@ -88,15 +88,18 @@ test("production pages, review disclosures and market routes", { timeout: 60_000
   for (const path of ["/", "/api/quotes?symbols=NVDA"]) {
     const { headers } = await fetch(base + path);
     assert.match(headers.get("content-security-policy") ?? "", /default-src 'self';.*frame-ancestors 'none'/, path);
-    assert.doesNotMatch(headers.get("content-security-policy"), /unsafe-eval/, path);
+    assert.doesNotMatch(headers.get("content-security-policy"), /unsafe-eval|https?:|wss?:/, path);
     assert.equal(headers.get("x-content-type-options"), "nosniff", path);
     assert.equal(headers.get("referrer-policy"), "strict-origin-when-cross-origin", path);
   }
   const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
-  assert.equal(sitemap.match(/<loc>/g).length, ASSETS.length + CATEGORIES.length + 3);
+  assert.equal(sitemap.match(/<loc>/g).length, ASSETS.length + CATEGORIES.length + 4);
   assert.ok(sitemap.includes("<loc>https://goldirham-insight.vercel.app/asset/NVDA</loc>"));
   assert.ok(sitemap.includes("<loc>https://goldirham-insight.vercel.app/status</loc>"));
   assert.match(await (await fetch(`${base}/status`)).text(), /Feed status\./);
+  const sleeve = await (await fetch(`${base}/sleeve`)).text();
+  assert.match(sleeve, /An educational sandbox, not financial advice\./);
+  assert.match(sleeve, /<noscript><p[^>]*>This sandbox needs JavaScript/);
   const revisionFeed = await fetch(`${base}/revisions.xml`);
   assert.equal(revisionFeed.status, 200);
   assert.equal(revisionFeed.headers.get("content-type"), "application/rss+xml; charset=utf-8");

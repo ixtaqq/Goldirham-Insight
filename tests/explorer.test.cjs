@@ -31,6 +31,13 @@ test("the Tier 1 filter combines with any theme and ranking", () => {
   assert.deepEqual(symbols({ category: "etf", tier1: true, ranking: "upside" }), ["SMH", "QQQ", "VOO"]);
 });
 
+test("the scored filter keeps the 26 scored assets and combines with other filters", () => {
+  assert.equal(symbols({ scored: true }).length, 26);
+  assert.deepEqual(symbols({ scored: true }), ASSETS.filter((asset) => asset.scores).map((asset) => asset.symbol));
+  assert.deepEqual(symbols({ scored: true, category: "crypto" }).sort(), ["BTC", "ETH", "LINK", "RENDER", "SOL"]);
+  assert.deepEqual(symbols({ scored: true, query: "GEV" }), []);
+});
+
 test("search matches name, ticker, or theme case-insensitively", () => {
   assert.deepEqual(symbols({ query: "  nvidia " }), ["NVDA"]);
   assert.deepEqual(symbols({ query: "not-a-company" }), []);
@@ -49,6 +56,14 @@ test("explorer links survive sharing in a stable parameter order", () => {
   const href = explorerHref(view);
   assert.equal(href, "/?q=power+%26+grid&category=ai-utilities&rank=safety&tier=1#markets");
   assert.deepEqual(parse(new URL(href, "https://example.com").search), { view, adjusted: false });
+});
+
+test("the scored filter survives sharing between the tier and live settings", () => {
+  const view = { ...DEFAULT_VIEW, tier1: true, scored: true, live: true, saved: true };
+  assert.equal(explorerHref({ ...DEFAULT_VIEW, scored: true }), "/?scored=1#markets");
+  assert.equal(explorerHref(view), "/?tier=1&scored=1&live=1&saved=1#markets");
+  assert.deepEqual(parse("tier=1&scored=1&live=1&saved=1"), { view, adjusted: false });
+  for (const value of ["yes", "0", "", "true"]) assert.deepEqual(parse("scored=" + value), { view: DEFAULT_VIEW, adjusted: true }, value);
 });
 
 test("unusable link values fall back to defaults and are reported", () => {

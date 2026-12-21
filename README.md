@@ -42,12 +42,14 @@ Goldirham Insight is an educational research and demonstration platform covering
 | **Research desk** | Search by company or ticker, filter by theme or Tier 1, and rank by upside, safety, or AI exposure. Assets listed in more than one theme appear under each. |
 | **Custom blend** | Weight the three scores from 0 to 5 to rank scored assets your way. Catalog entries awaiting scores appear after scored assets and show no invented blend. |
 | **Shareable views** | The URL stores search, filters, ranking, and blend weights, so reloads, shared links, and the Back button restore the same results. |
-| **Asset comparison** | Compare up to three assets side by side on scores, thesis, risks, and review status at [`/compare`](https://goldirham-insight.vercel.app/compare). |
+| **Asset comparison** | Compare up to three assets side by side on scores, thesis, risks, and review status at [`/compare`](https://goldirham-insight.vercel.app/compare). Assets can be queued from any research card; the queue lasts for the browser tab. |
+| **Sleeve sandbox** | Give two to ten scored assets hypothetical weights at `/sleeve` and see the weighted scores, theme concentration, review count, and risks. It uses no prices and is not advice. |
 | **Asset pages** | Research assets show their thesis, scores, and tier. New catalog entries show reference details and pending assessments. Every page includes a research record, source-labeled quote, and chart. |
 | **Asset logos** | Local company, fund, and crypto marks on cards, search results, asset pages, comparisons, and share previews, with source URLs recorded for every asset. |
 | **Share previews** | Generated link previews for the site, every asset, and every comparison. They show scores and review status, never prices. |
 | **Live desk** | A market quote band where observed prices flash when they move, a feed of the day's largest moves, a featured-asset specimen panel, a framework scorecard, and header search (press `/`) that opens any asset's research directly. |
 | **Watchlist** | Save assets in the browser and filter the desk to them. Nothing is sent anywhere and there is no sync, but a reader can export the list as a file and import it on another device, where it is merged with what is already saved. |
+| **Scored filter** | Show only the 26 assets with editorial scores, at [`/?scored=1`](https://goldirham-insight.vercel.app/?scored=1#markets). |
 | **Live quotes filter** | Show only assets whose current quote comes from a market feed. |
 | **Feed status** | [`/status`](https://goldirham-insight.vercel.app/status) lists each quote's source, age, and why it is simulated. A closed market's last price, including on scheduled NYSE holidays and 1:00 pm early closes, is not treated as a fault. |
 | **Blend sensitivity** | Comparisons show who leads across all 215 weightings of the three scores. |
@@ -116,7 +118,7 @@ New catalog entries use a generic **$100 demo seed** when live data is unavailab
 
 Provider responses are validated before caching, and cache misses share one in-flight request. Cache hits do not use the attempt budget. Denied attempts return labeled simulation and are not cached as failures. These caps apply per process, not across server instances.
 
-All pages share one CoinGecko batch for the 51 crypto assets. With a Finnhub key, the 145 eligible stocks rotate through the 30-per-minute budget, the ones observed longest ago first, and each keeps its last observed quote with its real observation time for up to 15 minutes. The whole catalog is live within about five minutes.
+All pages share one CoinGecko batch for the 51 crypto assets. With a Finnhub key, the 145 eligible stocks rotate through the 30-per-minute budget, the ones requested longest ago first, and each keeps its last observed quote with its real observation time for up to 15 minutes. The whole catalog is live within about five minutes.
 
 Failure logs contain only structured provider, operation, reason, and status fields. They never include raw errors, request URLs, credentials, or response bodies. To summarize exported logs, run `npm run market:health -- logs.ndjson`.
 
@@ -169,6 +171,7 @@ Never expose either key through a `NEXT_PUBLIC_` variable.
 | `npm run lint` | ESLint with the Next.js config |
 | `npm run typecheck` | TypeScript, no emit |
 | `npm test` | Market adapters, route handlers, catalog provenance, explorer and comparison logic, with mocked providers. Tests transpile TypeScript without type checking, so run `typecheck` too. |
+| `npm run research:record -- --check` | Recorded reviews and revisions, against the provenance rules |
 | `npm run build` | Production build |
 | `npm run test:smoke` | All content routes, review disclosures, simulated market routes, and share-preview metadata against a temporary production server |
 | `npm run test:browser` | Playwright interaction suite against a production server on port 3101 |
@@ -185,7 +188,7 @@ components/       UI components: research desk, cards, charts, ticker, live mark
 lib/              Catalog (assets, categories), explorer and comparison logic, market adapters
 public/logos/     Asset logos with provenance records
 tests/            Node unit and smoke tests; tests/browser holds the Playwright suite
-tools/            Catalog importer, logo downloader, log summarizer, and ESLint glob adapter
+tools/            Catalog importer, logo downloader, log summarizer, review checker, and ESLint glob adapter
 docs/             Design notes, reviews, and operational guides
 ```
 
@@ -196,6 +199,8 @@ docs/             Design notes, reviews, and operational guides
 | [Quality and provenance](docs/quality-and-provenance.md) | Editing research records, review metadata, and diagnosing fallbacks |
 | [Shareable research views](docs/shareable-views.md) | URL parameters, history behavior, and the custom blend |
 | [Share previews](docs/share-previews.md) | Preview image routes, caching, and metadata |
+| [Sleeve sandbox](docs/sleeve-sandbox.md) | Weighting rules, link format, limits, and export |
+| [Milestone 4 data decisions](docs/data-decisions-m4.md) | Proposed vendors, display rights, and costs. Nothing approved yet |
 | [Research tools](docs/research-tools.md) | Watchlist, filters, feed status, revisions, blend sensitivity, export, and notices |
 | [Asset comparison](docs/asset-comparison.md) | Comparison design and verification |
 | [Imported catalog reference](docs/catalog-2026-10-12.md) | Supplied category lists, ranks, market caps, and source notes |

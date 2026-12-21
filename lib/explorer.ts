@@ -28,6 +28,8 @@ export interface ExplorerView {
   category: CategorySlug | "all";
   ranking: RankingId;
   tier1: boolean;
+  /** Only assets with editorial scores. */
+  scored: boolean;
   /** Only assets whose current quote comes from a market feed. */
   live: boolean;
   /** Only assets saved to this browser's watchlist. */
@@ -41,6 +43,7 @@ export const DEFAULT_VIEW: ExplorerView = {
   category: "all",
   ranking: "featured",
   tier1: false,
+  scored: false,
   live: false,
   saved: false,
   weights: { upside: 3, safety: 3, aiExposure: 3 },
@@ -86,7 +89,7 @@ export function parseExplorerView(params: URLSearchParams) {
     if (tier === "1") view.tier1 = true;
     else adjusted = true;
   }
-  for (const flag of ["live", "saved"] as const) {
+  for (const flag of ["scored", "live", "saved"] as const) {
     const value = params.get(flag);
     if (value === "1") view[flag] = true;
     else if (value !== null) adjusted = true;
@@ -108,6 +111,7 @@ export function explorerHref(view: ExplorerView) {
   if (view.category !== "all") params.set("category", view.category);
   if (view.ranking !== "featured") params.set("rank", view.ranking);
   if (view.tier1) params.set("tier", "1");
+  if (view.scored) params.set("scored", "1");
   if (view.live) params.set("live", "1");
   if (view.saved) params.set("saved", "1");
   if (view.ranking === "custom") params.set("w", FACTORS.map((factor) => view.weights[factor.key]).join("-"));
@@ -135,6 +139,7 @@ export function exploreAssets(assets: readonly CardData[], view: ExplorerView, c
   const matches = assets.filter((asset) =>
     (view.category === "all" || inCategory(asset, view.category)) &&
     (!view.tier1 || asset.tier === 1) &&
+    (!view.scored || asset.scores !== null) &&
     (!view.live || isLive(asset.symbol)) &&
     (!view.saved || Boolean(context.saved?.includes(asset.symbol))) &&
     (asset.name + " " + asset.symbol + " " + asset.theme).toLowerCase().includes(term)

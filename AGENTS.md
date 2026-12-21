@@ -8,6 +8,7 @@ strict TypeScript, Tailwind CSS 4, and lightweight-charts 5.
 - `app/` contains routes, including asset and category pages.
 - `components/` contains reusable UI and charts; use PascalCase component names.
 - `lib/assets.ts` and `lib/categories.ts` define the catalog; reuse their helpers.
+  Scored assets and their theses live in `lib/research-assets.ts`.
 - `lib/market.ts` provides simulated market data; keep simulated and live data
   clearly distinguished in the UI.
 - Follow existing double quotes, semicolons, and the `@/*` root import alias.
@@ -49,7 +50,8 @@ TypeScript checks do not establish that the UI works.
 
 - Omit `Asset.research` until the reviewer, actual review date, supporting sources,
   and all three score rationales are known. Missing metadata must remain visibly
-  unreviewed; never invent editorial attribution or citations.
+  unreviewed; never invent editorial attribution or citations. Check a real entry with
+  `npm.cmd run research:record -- entry.json` before adding it.
 - Omit `Asset.revisions` until a real change has been recorded with its date, author,
   summary, and sources. See `docs/research-tools.md`.
 - Market failure logs must contain only structured provider/operation/reason/status

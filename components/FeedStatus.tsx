@@ -15,14 +15,14 @@ const FILTERS = [
 ] as const;
 
 export function FeedStatus({ assets }: { assets: { symbol: string; name: string }[] }) {
-  const { quotes, ready, error, asOf } = useMarket(assets.map((asset) => asset.symbol));
+  const { quotes, ready, syncing, error, asOf } = useMarket(assets.map((asset) => asset.symbol));
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
   const listed = assets.flatMap((asset) => (quotes[asset.symbol] ? [{ ...asset, quote: quotes[asset.symbol] }] : []));
   const summary = summarizeFeed(listed.map((item) => item.quote));
   const matches = FILTERS.find((item) => item.id === filter)!.matches;
   const rows = listed.filter((item) => matches(item.quote));
 
-  if (!ready) return <p className="notice" role="status">{error ? "Quotes unavailable. Retrying…" : "Loading feed status…"}</p>;
+  if (!ready || syncing) return <p className="notice" role="status">{error ? "Quotes unavailable. Retrying…" : "Loading feed status…"}</p>;
 
   return (
     <>

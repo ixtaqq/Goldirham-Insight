@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -17,9 +18,9 @@ type QuoteMap = Record<string, Quote>;
 interface MarketState {
   quotes: QuoteMap;
   ready: boolean;
+  /** True while waiting for quotes covering newly subscribed symbols after navigation. */
+  syncing: boolean;
   error: boolean;
-  /** last tick direction per symbol, for flash animations */
-  dir: Record<string, "up" | "down" | "flat">;
   /** When the latest quotes arrived, for showing their age. */
   asOf: number | null;
   /** Registers symbols to poll while the caller is mounted; returns the release function. */
@@ -29,8 +30,8 @@ interface MarketState {
 const MarketContext = createContext<MarketState>({
   quotes: {},
   ready: false,
+  syncing: false,
   error: false,
-  dir: {},
   asOf: null,
   subscribe: () => () => {},
 });
@@ -41,11 +42,11 @@ const POLL_MS = 6000;
 // and the provider budget goes to what is on screen.
 export function LiveMarketProvider({ children }: { children: ReactNode }) {
   const [quotes, setQuotes] = useState<QuoteMap>({});
-  const [dir, setDir] = useState<Record<string, "up" | "down" | "flat">>({});
   const [ready, setReady] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState(false);
   const [asOf, setAsOf] = useState<number | null>(null);
-  const prev = useRef<QuoteMap>({});
+  const fetchedSymbols = useRef(new Set<string>());
   const watched = useRef(new Map<string, number>());
   const onWatchedChange = useRef(() => {});
 
@@ -104,23 +105,11 @@ export function LiveMarketProvider({ children }: { children: ReactNode }) {
         }
         if (!active || currentGeneration !== generation) return;
 
-        const map: QuoteMap = {};
-        const nextDir: Record<string, "up" | "down" | "flat"> = {};
-        for (const q of json.quotes) {
-          map[q.symbol] = q;
-          const before = prev.current[q.symbol]?.price;
-          nextDir[q.symbol] =
-            before === undefined || before === q.price
-              ? "flat"
-              : q.price > before
-                ? "up"
-                : "down";
-        }
-        prev.current = map;
-        setQuotes(map);
-        setDir(nextDir);
+        fetchedSymbols.current = new Set(symbols);
+        setQuotes(Object.fromEntries(json.quotes.map((quote) => [quote.symbol, quote])));
         setAsOf(Date.now());
         setReady(true);
+        setSyncing(false);
         setError(false);
       } catch {
         if (active && currentGeneration === generation) setError(true);
@@ -155,6 +144,8 @@ export function LiveMarketProvider({ children }: { children: ReactNode }) {
       setTimeout(() => {
         changeQueued = false;
         if (!active || hidden || watchedKey() === requestedKey) return;
+        const needsFetch = [...watched.current.keys()].some((symbol) => !fetchedSymbols.current.has(symbol));
+        setSyncing(needsFetch);
         restart();
         void load();
       });
@@ -170,8 +161,10 @@ export function LiveMarketProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const market = useMemo(() => ({ quotes, ready, syncing, error, asOf, subscribe }), [quotes, ready, syncing, error, asOf, subscribe]);
+
   return (
-    <MarketContext.Provider value={{ quotes, ready, error, dir, asOf, subscribe }}>
+    <MarketContext.Provider value={market}>
       {children}
     </MarketContext.Provider>
   );

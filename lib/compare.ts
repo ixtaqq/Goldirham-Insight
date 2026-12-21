@@ -1,8 +1,7 @@
 import { getAsset } from "@/lib/assets";
+import { MAX_COMPARISON_ASSETS } from "@/lib/compare-links";
 import { composite, MAX_WEIGHT, type Weights } from "@/lib/explorer";
 import type { Asset, Scores } from "@/lib/types";
-
-export const MAX_COMPARISON_ASSETS = 3;
 
 const SENSITIVITY_BLENDS: readonly { label: string; weights: Weights }[] = [
   { label: "Equal weights", weights: { upside: 1, safety: 1, aiExposure: 1 } },
@@ -65,23 +64,4 @@ export function resolveComparison(value: string | string[] | undefined) {
   }
 
   return { assets, adjusted };
-}
-
-function symbolsQuery(symbols: readonly string[]) {
-  const query = new URLSearchParams();
-  for (const symbol of symbols) query.append("symbols", symbol);
-  return query.toString();
-}
-
-export function comparisonHref(symbols: readonly string[]) {
-  const query = symbolsQuery(symbols);
-  return query ? `/compare?${query}` : "/compare";
-}
-
-export function comparisonExportHref(symbols: readonly string[], format: "csv" | "json") {
-  return `/compare/export?${symbolsQuery(symbols)}&format=${format}`;
-}
-
-export function comparisonPreviewHref(symbols: readonly string[]) {
-  return `/compare/preview?${symbolsQuery(symbols)}`;
 }

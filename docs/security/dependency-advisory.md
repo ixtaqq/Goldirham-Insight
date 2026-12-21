@@ -1,5 +1,32 @@
 # Development dependency advisory and remediation
 
+## Update on 22 December 2026
+
+`npm audit fix` moved transitive packages within their declared ranges; `package.json` ranges and
+the scoped `fast-glob` override did not change. The previous lockfile reported 9 affected
+packages, one of them critical, which fails CI's `--audit-level=high`.
+
+| Package | From | To | Advisories |
+| --- | --- | --- | --- |
+| `cross-spawn` | 7.0.6 | 7.1.2 | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) (critical), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh) and [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) (high): command and argument injection on Windows |
+| `semver` | 7.8.5, 6.3.1 | 7.8.6, 6.3.2 | [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) (moderate) |
+| `minimatch` under `typescript-eslint` | 10.2.6 | 11.0.21 | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) and [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) (moderate) |
+| `typescript-eslint` | 8.70.1 | 8.77.0 | None of its own; it carries the `minimatch` 11 range |
+
+`npm audit --omit=dev` and the full `npm audit` both report zero vulnerabilities. Before the
+update the production audit reported the moderate `semver` entry, which Next installs through its
+optional `sharp` dependency. The other packages are development tooling. ESLint 9 and its plugins still
+use `minimatch` 3.1.5, which current advisories no longer list. The Windows
+injection paths were not shown to be reachable here; the version match alone justified the update.
+
+`minimatch` 11 adds one transitive development package, `@isaacs/nonrecursive-glob-match` 1.1.9,
+from the same maintainer as `minimatch`, with no install script. `minimatch` 11.0.21 was published
+on 21 December 2026, one day before this update. `npm audit signatures` verified registry
+signatures for all 351 installed packages.
+
+`npm ls fast-glob` still resolves only to `tools/next-eslint-glob`, and all 38 `libc` fields
+remain in the lockfile.
+
 ## Update on 8 November 2026
 
 Next runtime and `eslint-config-next` are now 16.4.5. `@next/eslint-plugin-next@16.4.5`

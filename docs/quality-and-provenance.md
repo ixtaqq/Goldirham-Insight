@@ -22,7 +22,7 @@ The regression tests include the original market regressions, structured-log
 redaction, review rendering, timestamp display, catalog integrity and Next lint
 directory matching. The smoke
 test starts a local production server on an available loopback port, disables
-optional provider keys, checks all 32 content pages and 26 review disclosures,
+optional provider keys, checks all 243 content pages and 234 review disclosures,
 exercises five simulated chart ranges and verifies quote deduplication/404 behavior.
 It stops its own process afterward. It does not render client JavaScript or replace
 browser interaction checks.
@@ -64,17 +64,17 @@ separately by a maintainer.
 
 ## Recording an editorial review
 
-The current catalog has no recorded editorial reviews. Each of its 26 asset pages
+The current catalog has no recorded editorial reviews. Each of its 234 asset pages
 therefore displays **Not reviewed**, with an explicit explanation that reviewer,
-review date and citations are missing. Existing thesis prose and scores were
-preserved, not retrospectively certified. Catalog cards, ranked research cards,
-the hero radar, and the framework scorecard also disclose the review status beside
-their scores. Reviewed cards carry only the real reviewer and date; supporting
+review date and citations are missing. Existing thesis prose and scores of the 26
+scored assets were preserved, not retrospectively certified. Catalog cards, ranked
+research cards, the hero radar, and the framework scorecard also disclose the review
+status beside their scores. Reviewed cards carry only the real reviewer and date; supporting
 sources and score rationales remain on the asset page. This improvement run leaves
 all entries unreviewed until human editorial review.
 
 After an actual review, add the optional `research` property to that asset in
-`lib/assets.ts`. Its `ResearchReview` type requires:
+`lib/research-assets.ts`. Its `ResearchReview` type requires:
 
 - `reviewedBy`: the real person or explicitly identified reviewing process.
 - `reviewedAt`: the actual review date, `YYYY-MM-DD`, never a future date.
@@ -87,6 +87,38 @@ The research record renders these values above the thesis. External citations
 open in a new tab and are labeled accordingly. React escapes text; no raw HTML
 rendering is used. Catalog tests reject incomplete reviews, invalid dates,
 non-HTTPS sources, unknown categories and out-of-range scores.
+
+### Check a review or revision before adding it
+
+Write the entry as JSON, using details that already exist:
+
+```json
+{
+  "kind": "review",
+  "symbol": "NVDA",
+  "reviewedBy": "",
+  "reviewedAt": "",
+  "sources": [{ "title": "", "url": "" }],
+  "scoreRationale": { "upside": "", "safety": "", "aiExposure": "" }
+}
+```
+
+A revision uses `"kind": "revision"` with `date`, `revisedBy`, `summary`, `sources` and
+optional `scoreChanges`, such as `{ "safety": { "from": 7, "to": 7.5 } }`. Then run:
+
+```powershell
+npm.cmd run research:record -- entry.json
+npm.cmd run research:record -- --check
+```
+
+The first command prints TypeScript to paste into the asset in `lib/research-assets.ts`,
+newest revision first. It fills in nothing: an incomplete file lists every problem and
+exits with status 1. It rejects placeholder names and text, dates that are not real or
+are later than today in UTC, links that are not HTTPS or point to a homepage, missing
+rationales, and scores outside 0 to 10. A link that looks like a landing page, such as
+`/en`, is a warning. `--check` applies the same rules to entries already recorded, and
+`tests/editorial-cli.test.cjs` runs that check in CI. The command loads TypeScript
+directly, so it needs Node 22.18 or later.
 
 These checks validate structure, not the truth of financial claims or whether a
 source actually supports a statement. That remains editorial work. Never insert
@@ -173,14 +205,21 @@ read entry. Successful quotes cache for 60 seconds; charts cache for 30 seconds.
 Failed quote requests retain the existing 10–12 second retry delay.
 
 The 145 Finnhub-eligible catalog stocks need more than one minute's budget, so
-the quotes route rotates them. Stocks with no observed quote go first, then the
-ones observed longest ago. A stock that is skipped this minute or whose Finnhub
-request fails keeps its last observed quote, with the provider's own observation
-time, for up to 15 minutes. A full rotation takes five minutes, so the extra time
+the quotes route rotates them. Stocks not yet requested go first, then the ones
+requested longest ago, so a ticker that keeps failing cannot hold the front of the
+queue.
+A stock that is skipped this minute or whose Finnhub request fails keeps its last
+observed quote, with the provider's own observation time, for up to 15 minutes. A full rotation takes five minutes, so the extra time
 covers budget spent by single-asset pages. Fifteen minutes also stays under the
 30-minute age at which an in-session stock quote reads as older than expected.
 After that the stock returns to the labelled simulation. At most 256 retained
 quotes are kept, and entries older than 15 minutes are dropped.
+
+On 22 December 2026 the production site returned observed Finnhub quotes for the
+eligible listings least likely to be covered: the OTC receipt `TCEHY`, the share class
+`BRK-B` (sent with the dash), `SPCX`, and the foreign issuers `TSM`, `NGG`, `FTS`, `NVT`,
+`HSBC`, `ARM`, `ASML`, `BABA`, `STX` and `ETN`. None needed to move to `no-usd-feed`. The
+other eligible tickers were not checked one by one.
 
 These are conservative application policies, not provider subscription quotas.
 Multiple server instances each have their own budget. A denied request returns

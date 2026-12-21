@@ -2,6 +2,45 @@
 
 Notable changes to Goldirham Insight. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- A "Scored only" filter on the research desk shows the 26 assets with editorial scores. It has a shareable link, `/?scored=1#markets`.
+- Research cards have a Compare button. Up to three assets wait in a tray at the bottom of the page, which opens them on `/compare`. The queue lasts for the browser tab.
+- `/sleeve` is a sandbox for giving two to ten scored assets hypothetical weights that total 100%. It shows weighted scores, theme concentration, how many assets are reviewed, and their risks, with a shareable link and CSV and JSON export. Unscored assets are left out and named.
+- `npm run research:record` checks a human review or revision against the provenance rules and prints it as TypeScript to paste in. It fills in nothing.
+
+### Changed
+
+- Quote polls re-filter the research desk only when the live-quotes filter is on.
+
+### Security
+
+- The production Content Security Policy no longer allows scripts, styles, images, fonts, frames or connections from Vercel Toolbar hosts. Preview deployments still do.
+
+## [1.0.3] - Unreleased
+
+### Fixed
+
+- Stocks whose Finnhub request keeps failing no longer hold the front of the queue and starve the rest of the catalog. The rotation now orders stocks by when they were last requested, not when they were last observed.
+- Crypto prices far below a cent keep their significant digits: HTX reads $0.000001298 instead of $0.000001. A price under $0.0000005 used to round to zero, which made the browser reject the whole quote update. The chart's price axis uses matching precision.
+- White logos, including Visa's, no longer disappear on a white tile. All 15 use a dark tile on the site and on share images, and share images no longer stretch wide logos.
+- Assets without a thesis say "Not assessed" under "Why it wins" and in comparisons instead of showing an empty list.
+- Opening Feed status from another page waits for the full set of quotes instead of briefly reporting on the few assets the previous page had loaded.
+- An asset page's price is hatched as simulated until its first quote arrives, because the prerendered figure is a seed price.
+- Clearing this site's browser storage in one tab updates saved assets in other open tabs.
+- Downloaded exports are released a second after the click, so a slow browser can finish reading them.
+- Unknown theme pages and unknown assets' share images return 404 without rendering on demand.
+
+### Security
+
+- Cleared one critical and eight moderate `npm audit` findings (`cross-spawn`, `semver`, `minimatch` through `typescript-eslint`). Only `semver`, moderate, is also in the production dependency tree, through Next's optional image library `sharp`; the rest is development tooling. See [the advisory record](docs/security/dependency-advisory.md).
+
+### Changed
+
+- Node 22 is declared in `package.json` and `.nvmrc`, matching CI. Vercel reads the `package.json` field over its project setting, so production moves from Node 24 to Node 22.
+
 ## [1.0.2] - 2026-11-24
 
 ### Fixed
@@ -23,6 +62,7 @@ Notable changes to Goldirham Insight. The format follows [Keep a Changelog](http
 
 First tagged release: the version in production before 1.0.1, at commit `54effd8`.
 
+[1.0.3]: https://github.com/ixtaqq/Goldirham-Insight/compare/v1.0.2...HEAD
 [1.0.2]: https://github.com/ixtaqq/Goldirham-Insight/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/ixtaqq/Goldirham-Insight/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ixtaqq/Goldirham-Insight/releases/tag/v1.0.0

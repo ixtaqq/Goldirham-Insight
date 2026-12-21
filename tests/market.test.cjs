@@ -168,3 +168,33 @@ test("the full catalog fits in one quote request", async () => {
   assert.equal(response.status, 200);
   assert.equal((await response.json()).quotes.length, ASSETS.length);
 });
+
+test("micro-priced crypto quotes and charts preserve precision and stay observed below $0.0000005", async () => {
+  const { formatPrice } = load("lib/utils.ts");
+  const quoteRoute = load("app/api/quotes/route.ts", {
+    fetch: async () => json({
+      "htx-dao": { usd: 0.000001298, usd_24h_change: 2.5, last_updated_at: timestamp },
+      pepe: { usd: 0.0000004123, usd_24h_change: -1.5, last_updated_at: timestamp },
+    }),
+  });
+  const { quotes } = await (await quoteRoute.GET(request("quotes?symbols=HTX,PEPE"))).json();
+  assert.equal(quotes[0].source, "coingecko");
+  assert.equal(quotes[0].price, 0.000001298);
+  assert.ok(quotes[0].change > 0);
+  assert.equal(quotes[1].source, "coingecko");
+  assert.equal(quotes[1].price, 0.0000004123);
+  assert.equal(formatPrice(0.000001298), "$0.000001298");
+  assert.equal(formatPrice(0.0000004123), "$0.0000004123");
+
+  const chartRoute = load("app/api/chart/route.ts", {
+    fetch: async () => json({
+      prices: [
+        [timestamp * 1000, 0.0000004123],
+        [(timestamp + 3600) * 1000, 0.0000004289],
+      ],
+    }),
+  });
+  const chart = await (await chartRoute.GET(request("chart?symbol=PEPE&range=1D"))).json();
+  assert.equal(chart.source, "coingecko");
+  assert.deepEqual(chart.points.map((point) => point.value), [0.0000004123, 0.0000004289]);
+});

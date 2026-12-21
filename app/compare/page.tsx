@@ -5,7 +5,8 @@ import { AssetMark } from "@/components/AssetMark";
 import { ResearchRecord } from "@/components/ResearchRecord";
 import { ASSETS } from "@/lib/assets";
 import { getCategory } from "@/lib/categories";
-import { blendSensitivity, comparisonExportHref, comparisonHref, comparisonPreviewHref, MAX_COMPARISON_ASSETS, resolveComparison } from "@/lib/compare";
+import { blendSensitivity, resolveComparison } from "@/lib/compare";
+import { comparisonExportHref, comparisonHref, comparisonPreviewHref, MAX_COMPARISON_ASSETS } from "@/lib/compare-links";
 import { MAX_WEIGHT } from "@/lib/explorer";
 import { SHARE_IMAGE_SIZE } from "@/lib/share-image";
 
@@ -119,7 +120,11 @@ export default async function ComparePage({ searchParams }: {
                 </tr>
                 <tr>
                   <th scope="row">Why it could work</th>
-                  {assets.map((asset) => <td key={asset.symbol}><ul>{asset.whyItWins.map((reason) => <li key={reason}>{reason}</li>)}</ul></td>)}
+                  {assets.map((asset) => (
+                    <td key={asset.symbol}>
+                      {asset.whyItWins.length > 0 ? <ul>{asset.whyItWins.map((reason) => <li key={reason}>{reason}</li>)}</ul> : <p>Not assessed</p>}
+                    </td>
+                  ))}
                 </tr>
                 <tr>
                   <th scope="row">Key risks</th>

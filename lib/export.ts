@@ -1,6 +1,8 @@
 import type { CardData } from "@/lib/card";
+import { formatQuoteTime } from "@/lib/quote-time";
+import type { SleeveSummary } from "@/lib/sleeve";
 import type { Asset, Quote } from "@/lib/types";
-import { sourceLabel } from "@/lib/utils";
+import { avgScore, sourceLabel } from "@/lib/utils";
 
 export type ExportRow = Record<string, string | number | null>;
 
@@ -28,7 +30,7 @@ export function explorerRows(cards: readonly CardData[], quotes: Record<string, 
       price: quote?.price ?? null,
       change_pct: quote?.changePct ?? null,
       price_source: quote ? sourceLabel(quote.source) : "Unavailable",
-      price_observed_at: quote && !simulated ? new Date(quote.updatedAt).toISOString() : null,
+      price_observed_at: quote && !simulated ? formatQuoteTime(quote.updatedAt)?.iso ?? null : null,
       price_note: simulated ? (card.scores ? "Illustration, not an observed price" : "Generic $100 demo seed, not an observed price") : null,
     };
   });
@@ -50,6 +52,38 @@ export function comparisonRows(assets: readonly Asset[]): ExportRow[] {
     key_risks: asset.risks.join(" | "),
     cycle_stage: asset.stage,
   }));
+}
+
+/** A hypothetical sleeve: one row per asset, then the weighted total. */
+export function sleeveRows({ rows, scores, composite, reviewed }: SleeveSummary): ExportRow[] {
+  return [
+    ...rows.map((row): ExportRow => ({
+      row: "asset",
+      symbol: row.symbol,
+      name: row.name,
+      theme: row.category,
+      hypothetical_weight_pct: row.weight,
+      ...scoreColumns(row.scores),
+      composite: avgScore(row.scores),
+      review_status: row.review.status,
+      reviewed_by: row.review.status === "reviewed" ? row.review.reviewedBy : null,
+      reviewed_at: row.review.status === "reviewed" ? row.review.reviewedAt : null,
+      key_risks: row.risks.join(" | "),
+    })),
+    {
+      row: "weighted total",
+      symbol: null,
+      name: null,
+      theme: null,
+      hypothetical_weight_pct: 100,
+      ...scoreColumns(scores),
+      composite,
+      review_status: `${reviewed} of ${rows.length} assets reviewed`,
+      reviewed_by: null,
+      reviewed_at: null,
+      key_risks: null,
+    },
+  ];
 }
 
 function csvCell(value: string | number | null): string {
