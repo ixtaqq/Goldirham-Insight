@@ -2,7 +2,7 @@
 
 Notable changes to Goldirham Insight. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-22
 
 ### Changed
 
@@ -16,7 +16,7 @@ Notable changes to Goldirham Insight. The format follows [Keep a Changelog](http
 ### Fixed
 
 - The example of an observed price on the home page no longer shows a made-up Bitcoin price beside CoinGecko's name.
-- Safari 16.4 to 17.3 shows the "Simulated" overprint on simulated charts.
+- The "Simulated" overprint on simulated charts has a fallback for Safari 16.4 to 17.3, which ignores the syntax it relied on.
 
 ## [1.0.3] - 2026-12-22
 
@@ -70,6 +70,7 @@ Notable changes to Goldirham Insight. The format follows [Keep a Changelog](http
 
 First tagged release: the version in production before 1.0.1, at commit `54effd8`.
 
+[1.1.0]: https://github.com/ixtaqq/Goldirham-Insight/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/ixtaqq/Goldirham-Insight/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/ixtaqq/Goldirham-Insight/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/ixtaqq/Goldirham-Insight/compare/v1.0.0...v1.0.1
