@@ -14,6 +14,3 @@ on 22 December 2026. They are bundled so that builds never depend on a font serv
 | `mona-sans-semi-expanded-600.ttf` | `lib/share-image.tsx` |
 
 `next/og` cannot read WOFF2 or variable fonts, so the share images need the two fixed TTF files.
-
-The Manrope and JetBrains Mono files and their licenses belong to the previous design. Nothing
-loads them.
