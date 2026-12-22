@@ -34,9 +34,9 @@ Each logo sits on a bordered tile through `LogoMark`, scaled with `objectFit: "c
 marks are not stretched. The 15 light-on-transparent logos, such as Visa and Amazon, get a dark
 tile, as they do on the site.
 
-The repository's Inter font is variable, and `ImageResponse` failed on it with
-`Cannot read properties of undefined (reading '256')` for every asset. Images use
-the font bundled with `next/og` instead.
+`ImageResponse` cannot read the site's variable WOFF2 font, so images load two fixed Mona Sans
+TTF files from `app/fonts`. Scores are drawn as the same towers the site uses; the site image
+is the whole scale model.
 
 `metadataBase` comes from `lib/site.ts`. Production uses
 `https://goldirham-insight.vercel.app`. Vercel preview deployments use their own

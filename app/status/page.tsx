@@ -8,9 +8,9 @@ export const metadata: Metadata = { title: "Feed status", description: DESCRIPTI
 
 export default function StatusPage() {
   return (
-    <div className="container-x status-page">
+    <div className="container-x compare-page">
       <header className="compare-intro">
-        <h1>Feed status.</h1>
+        <h1 className="display">Feed status.</h1>
         <p>How much of the desk is live right now. Each quote names its source, how old it is, and why it is simulated if no feed could supply it.</p>
       </header>
       <FeedStatus assets={ASSETS.map(({ symbol, name }) => ({ symbol, name }))} />

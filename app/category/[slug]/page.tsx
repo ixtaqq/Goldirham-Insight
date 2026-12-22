@@ -1,13 +1,12 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getAssetsByCategory } from "@/lib/assets";
+import { ASSETS, getAssetsByCategory } from "@/lib/assets";
 import { CATEGORIES, getCategory } from "@/lib/categories";
 import { toCardData } from "@/lib/card";
 import type { CategorySlug } from "@/lib/types";
-import { AssetCard } from "@/components/AssetCard";
-import { CategoryIcon } from "@/components/CategoryIcon";
+import { AssetList } from "@/components/AssetList";
+import { CategoryModel } from "@/components/CategoryModel";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 
 export function generateStaticParams() {
   return CATEGORIES.map((category) => ({ slug: category.slug }));
@@ -38,26 +37,28 @@ export default async function CategoryPage(props: { params: Promise<{ slug: stri
   const scored = cards.filter((card) => card.scores).length;
 
   return (
-    <div className="category-page" data-denom={category.slug}>
+    <div className="container-x category-page">
+      <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">{category.name}</span></nav>
       <header className="category-hero">
-        <div className="container-x">
-          <Link href="/#markets" className="back-link"><ArrowLeft size={14} aria-hidden="true" /> All research</Link>
-          <div className="category-heading">
-            <span className="category-icon"><CategoryIcon name={category.icon} size={26} /></span>
-            <div><h1>{category.name}</h1><p>{category.blurb}</p></div>
-          </div>
-          <p className="category-summary"><span>{cards.length} {cards.length === 1 ? "asset" : "assets"}</span><span>{scored} with editorial scores</span><span>{category.short}</span></p>
+        <div>
+          <h1 className="display">{category.name}</h1>
+          <p>{category.blurb}</p>
+          <p className="category-summary">{cards.length} assets, {scored} with editorial scores.</p>
         </div>
+        <CategoryModel assets={ASSETS.map(toCardData)} category={category.slug} />
       </header>
-      <div className="container-x category-body">
-        {tiers.map((tier) => (
-          <section key={tier} className="tier-section" aria-labelledby={`tier-${tier}`}>
-            <div className="tier-header"><h2 id={`tier-${tier}`}>Tier {tier}</h2><p>{TIER_BLURB[tier]}</p></div>
-            <div className="asset-grid">{cards.filter((card) => card.tier === tier).map((card) => <AssetCard key={card.symbol} data={card} />)}</div>
-          </section>
-        ))}
-        {untiered.length > 0 && <section className="tier-section" aria-label={`More in ${category.name}`}>{tiers.length > 0 && <div className="tier-header"><h2>More in {category.name}</h2><p>Catalog entries awaiting research scores.</p></div>}<div className="asset-grid">{untiered.map((card) => <AssetCard key={card.symbol} data={card} />)}</div></section>}
-      </div>
+      {tiers.map((tier) => (
+        <section key={tier} className="tier-section" aria-labelledby={`tier-${tier}`}>
+          <div className="tier-header"><h2 id={`tier-${tier}`}>Tier {tier}</h2><p>{TIER_BLURB[tier]}</p></div>
+          <AssetList assets={cards.filter((card) => card.tier === tier)} />
+        </section>
+      ))}
+      {untiered.length > 0 && (
+        <section className="tier-section" aria-labelledby="untiered">
+          <div className="tier-header"><h2 id="untiered">{tiers.length > 0 ? "More in" : "Assets in"} {category.name}</h2><p>Catalog entries awaiting research scores.</p></div>
+          <AssetList assets={untiered} />
+        </section>
+      )}
     </div>
   );
 }

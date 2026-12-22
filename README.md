@@ -15,7 +15,7 @@
 
 <br />
 
-<a href="https://goldirham-insight.vercel.app"><img src="docs/images/home.webp" alt="The Goldirham Insight home page. Beside the headline, a card shows NVIDIA's three scores, a hatched price labeled Simulated, and a Not reviewed mark." width="880" /></a>
+<a href="https://goldirham-insight.vercel.app"><img src="docs/images/home.webp" alt="The Goldirham Insight home page: a scale model of five slabs where 26 scored assets stand as towers among empty plots. The tallest, Constellation Energy, is brass, and a card beside it shows its scores, a hatched price labeled Simulated, and a Not reviewed mark." width="880" /></a>
 
 </div>
 
@@ -57,35 +57,39 @@ Free market data has gaps, and the site fills them with simulation. You can tell
 
 ## A tour of the site
 
+### The scale model
+
+The home page draws the catalog as an architect's model. Each theme is a slab, each asset has a plot, and a scored asset stands as a tower as tall as its score. The 208 assets without scores are empty plots, so you can see how much research is missing. Switch from the average to upside, safety, or AI exposure and the towers move to their new heights.
+
 ### Research desk
 
-Search by company or ticker, filter by theme, and rank by any score, or set your own blend by weighting all three. The URL holds your search, filters, and ranking, so a link reopens the same view. Pick up to three assets as you browse, and the tray at the bottom opens them side by side.
+The model and the list below it are one view, so a choice in either changes both. Search by company or ticker, filter by theme, and rank by any score, or set your own blend by weighting all three. The URL holds your search, filters, and ranking, so a link reopens the same view. Pick up to three assets as you browse, and the tray at the bottom opens them side by side.
 
-<img src="docs/images/research-desk.webp" alt="The research desk filtered to the 26 scored assets, with NVIDIA, Constellation Energy, and Bitcoin waiting in the comparison tray" />
+<img src="docs/images/research-desk.webp" alt="The research desk filtered to the 26 scored assets, with score columns down the list and NVIDIA, Constellation Energy, and Bitcoin waiting in the comparison tray" />
 
 ### Asset pages
 
 Each scored asset has its thesis, scores, risks, price chart, and research record on one page. Reference entries show their details with scores marked as pending.
 
-<img src="docs/images/asset-page.webp" alt="The Bitcoin page: a CoinGecko price with its UTC observation time, a composite score of 5.7, and three months of price history" />
+<img src="docs/images/asset-page.webp" alt="The Bitcoin page: a CoinGecko price with its UTC observation time, three towers for its scores of 8, 6, and 3, and the start of its thesis" />
 
 ### Comparison
 
 [Compare up to three assets](https://goldirham-insight.vercel.app/compare?symbols=NVDA&symbols=CEG&symbols=BTC) on scores, thesis, risks, and review status. A sensitivity check runs all 215 weightings of the three scores and shows who leads in each, so you can see how much the ranking depends on your priorities.
 
-<img src="docs/images/compare.webp" alt="NVIDIA, Constellation Energy, and Bitcoin compared by review status, scores, and thesis" />
+<img src="docs/images/compare.webp" alt="NVIDIA, Constellation Energy, and Bitcoin compared: three groups of towers, one for each score, with the highest in brass" />
 
 ### Sleeve sandbox
 
 [Give two to ten scored assets hypothetical weights](https://goldirham-insight.vercel.app/sleeve?symbols=NVDA&symbols=CEG&symbols=BTC&symbols=SMH&w=40-25-20-15) and see the weighted scores, how concentrated the mix is by theme, and the risks you would be combining. It uses no prices or returns, and a high safety score there does not mean a mix is diversified.
 
-<img src="docs/images/sleeve.webp" alt="A hypothetical four-asset sleeve with a composite score of 7.9, theme concentration bars, and combined risks" />
+<img src="docs/images/sleeve.webp" alt="A hypothetical four-asset sleeve: its weights, then three towers for the weighted scores beside bars for theme concentration" />
 
 ### Also on the site
 
 | Tool | What it does |
 | --- | --- |
-| **Live desk** | Shows the day's largest moves, ranked from observed quotes only. |
+| **Largest moves** | Ranks the day's biggest price changes, from observed quotes only. |
 | **[Feed status](https://goldirham-insight.vercel.app/status)** | Lists each quote's source and age, and why any of them is simulated. It knows NYSE holidays and early closes, so a closed market is not reported as a fault. |
 | **Watchlist** | Saves assets in your browser. Nothing is sent to a server. Export the list as a file to move it to another device. |
 | **Filters** | Narrow the desk to [scored assets](https://goldirham-insight.vercel.app/?scored=1#markets), Tier 1, your watchlist, or live quotes. |
@@ -138,7 +142,7 @@ flowchart TB
 | --- | --- | --- |
 | Crypto quotes and charts | [CoinGecko](https://www.coingecko.com/) | Labeled simulation |
 | US-listed stock and ETF quotes | [Finnhub](https://finnhub.io/), with an optional key | Labeled simulation |
-| Stock and ETF charts, card sparklines | Always simulated | |
+| Stock and ETF charts | Always simulated | |
 
 - **International listings are simulated** because showing a local-currency price as US dollars would be wrong.
 - **Reference entries without a live quote** start from a $100 placeholder, which is not an observed price.
@@ -221,11 +225,11 @@ Install the test browser once with `npx playwright install chromium`. Set `PLAYW
 
 [Next.js 16](https://nextjs.org/) App Router, React 19, strict TypeScript, and Tailwind CSS 4, hosted on Vercel. Charts use [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts), and tests use the Node test runner and Playwright.
 
-The interface follows a design system called [Specimen & Seal](DESIGN.md), borrowed from security printing. It is monochrome, and green and red are reserved for price direction. Fonts are bundled, so builds never depend on a font service. It supports Safari 16.4+, Chrome 111+, and Firefox 128+.
+The interface follows a design system called [Scale model](DESIGN.md). Height is always a score, brass marks the asset in focus, and green and red are reserved for price direction. Fonts are bundled, so builds never depend on a font service. It supports Safari 16.4+, Chrome 111+, and Firefox 128+.
 
 ```text
 app/              Pages, API routes, and share images
-components/       Research desk, cards, charts, and the live quote provider
+components/       Scale model, research desk, charts, and the live quote provider
 lib/              Catalog, scoring and comparison logic, and market adapters
 public/logos/     Asset logos and their source records
 tests/            Unit and smoke tests, with the Playwright suite in tests/browser

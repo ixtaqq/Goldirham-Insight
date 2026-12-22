@@ -13,7 +13,7 @@ export default function SleevePage() {
   return (
     <div className="container-x compare-page">
       <header className="compare-intro">
-        <h1>Weigh a sleeve.</h1>
+        <h1 className="display">Weigh a sleeve.</h1>
         <p>Give up to {MAX_SLEEVE_ASSETS} scored assets a hypothetical share of 100% and see what the editorial scores, themes and risks add up to.</p>
       </header>
       <p className="notice sleeve-disclosure"><strong>An educational sandbox, not financial advice.</strong> The weights are yours and hypothetical, and the scores are editorial opinions, not forecasts. Nothing here uses prices or returns, or models how assets move together, so a high weighted safety score does not mean a sleeve is diversified or safe.</p>

@@ -67,7 +67,8 @@ stay put, ignore the one step that would zero every weight, and say why. Slider
 values are hidden from assistive technology because each range input already
 reports its value. Slider changes update the URL the same way typing does.
 
-Each card shows its blend beside the existing review status. The control says
+Each row shows its blend in place of the average, and the towers of the scale model take
+its height. The control says
 blends are not recommendations. Its review wording comes from the catalog: it
 says the scores are unreviewed only while no asset has a review.
 Presets show no blend because it would repeat a score already on the card.

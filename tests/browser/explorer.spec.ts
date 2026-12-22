@@ -191,7 +191,8 @@ test("a custom blend ranks by its weights and is restored by reload and Back", a
   await expect(page).toHaveURL("/?rank=custom&w=3-3-3#markets");
   const blend = desk(page).getByRole("group", { name: "Custom blend" });
   await expect(blend.getByText("Blends weight editorial scores that have not been reviewed.", { exact: false })).toBeVisible();
-  await expect(cards(page).first().getByText("Your blend", { exact: false })).toBeVisible();
+  await expect(desk(page).locator(".asset-list-head").getByText("Your blend")).toBeVisible();
+  await expect(cards(page).first().locator(".asset-blend dd")).toBeVisible();
 
   await blend.getByRole("slider", { name: "Safety" }).press("Home");
   await blend.getByRole("slider", { name: "AI exposure" }).press("Home");
@@ -215,7 +216,7 @@ test("a custom blend ranks by its weights and is restored by reload and Back", a
   await page.goBack();
   await expect(page).toHaveURL("/?rank=safety#markets");
   await expect(blend).toHaveCount(0);
-  await expect(cards(page).first().getByText("Your blend", { exact: false })).toHaveCount(0);
+  await expect(desk(page).getByText("Your blend", { exact: false })).toHaveCount(0);
   await expect(cards(page).nth(0)).toHaveAttribute("href", "/asset/NEE");
 });
 

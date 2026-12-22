@@ -67,9 +67,9 @@ separately by a maintainer.
 The current catalog has no recorded editorial reviews. Each of its 234 asset pages
 therefore displays **Not reviewed**, with an explicit explanation that reviewer,
 review date and citations are missing. Existing thesis prose and scores of the 26
-scored assets were preserved, not retrospectively certified. Catalog cards, ranked
-research cards, the hero radar, and the framework scorecard also disclose the review
-status beside their scores. Reviewed cards carry only the real reviewer and date; supporting
+scored assets were preserved, not retrospectively certified. Every row of the
+research desk and theme pages, and the selected asset beside the scale model, also discloses
+the review status beside its scores. Reviewed rows carry only the real reviewer and date; supporting
 sources and score rationales remain on the asset page. This improvement run leaves
 all entries unreviewed until human editorial review.
 
@@ -138,7 +138,7 @@ Reading a cached response does not advance its observation time. The API respons
 `ts` remains the response time, which is different. No arbitrary stale threshold
 or market-open claim is inferred from elapsed time: overnight/weekend observations
 can be legitimate. Failed polling continues to label retained quotes as updates
-unavailable. Existing cards and the ticker retain their source/stale labels; the
+unavailable. Existing rows retain their source/stale labels; the
 detailed timestamp appears on the asset page.
 
 Hidden tabs stop quote polling and cancel any pending quote request. Returning to
