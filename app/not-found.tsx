@@ -1,20 +1,13 @@
 import Link from "next/link";
-import { Compass } from "lucide-react";
+import { ScoreTower } from "@/components/ScaleTower";
 
 export default function NotFound() {
   return (
     <div className="not-found">
-      <span className="not-found-seal" aria-hidden="true">
-        <Compass size={30} />
-      </span>
-      <h1>Off the chart</h1>
-      <p>
-        We couldn&apos;t find that asset or page. It may have been delisted, or the
-        ticker is misspelled.
-      </p>
-      <Link href="/" className="btn btn-primary">
-        Back to the research desk
-      </Link>
+      <ScoreTower score={null} />
+      <h1 className="display">Nothing stands on this plot</h1>
+      <p>We couldn’t find that asset or page. The ticker may be misspelled, or the asset may not be in the catalog.</p>
+      <Link href="/#markets" className="btn btn-primary">Back to the research desk</Link>
     </div>
   );
 }

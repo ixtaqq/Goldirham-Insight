@@ -1,9 +1,11 @@
+/** One tower standing on its plot, drawn from the same parts as the scale model. */
 export function BrandMark({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
-      <path d="M20 2 37 12 20 22 3 12 20 2Z" fill="var(--mark-top)" />
-      <path d="m3 20 9-5 17 10-9 5L3 20Z" fill="var(--mark-mid)" />
-      <path d="m20 18 17 10-17 10L3 28l9-5 8 5 9-5-9-5Z" fill="var(--mark-base)" />
+    <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+      <path d="M2 29 20 20 38 29 20 38Z" fill="var(--slab-edge)" />
+      <path d="M11 28.5 20 33V13L11 8.5Z" fill="var(--brass-left)" />
+      <path d="M29 28.5 20 33V13L29 8.5Z" fill="var(--brass-right)" />
+      <path d="M11 8.5 20 4 29 8.5 20 13Z" fill="var(--brass-top)" />
     </svg>
   );
 }

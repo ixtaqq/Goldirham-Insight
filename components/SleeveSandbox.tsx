@@ -11,7 +11,8 @@ import { useLinkedView } from "@/lib/linked-view";
 import { addHolding, equalSplit, MAX_SLEEVE_ASSETS, parseSleeve, parseWeight, removeHolding, sleeveFromSaved, sleeveHref, sleeveProblem, summarizeSleeve, totalWeight, type Holding, type SleeveAsset, type SleeveSummary } from "@/lib/sleeve";
 import { useWatchlist } from "@/lib/watchlist";
 import { AssetMark } from "./AssetMark";
-import { ScoreBars } from "./ScoreBars";
+import { ScoreTower } from "./ScaleTower";
+import { ScoreTowers } from "./ScoreTowers";
 
 interface Props {
   assets: SleeveAsset[];
@@ -71,7 +72,7 @@ function Workspace({ assets, unscored, holdings, excluded = [], adjusted = false
     const result = sleeveFromSaved(saved, new Set(bySymbol.keys()));
     if (result.holdings.length) onChange(result.holdings);
     setMessage([
-      !saved.length ? "Nothing is saved in this browser yet. Use the bookmark on any research card." : `Loaded ${result.holdings.length} of ${saved.length} saved ${saved.length === 1 ? "asset" : "assets"}${result.holdings.length ? " with equal weights" : ""}.`,
+      !saved.length ? "Nothing is saved in this browser yet. Use the bookmark on any asset." : `Loaded ${result.holdings.length} of ${saved.length} saved ${saved.length === 1 ? "asset" : "assets"}${result.holdings.length ? " with equal weights" : ""}.`,
       result.unscored.length ? leftOut(result.unscored) : "",
       result.overLimit.length ? `A sleeve holds ${MAX_SLEEVE_ASSETS} assets, so ${result.overLimit.join(", ")} did not fit.` : "",
     ].filter(Boolean).join(" "));
@@ -149,6 +150,7 @@ function Workspace({ assets, unscored, holdings, excluded = [], adjusted = false
       </section>
       {summary ? <Results summary={summary} /> : !holdings.length && (
         <section className="compare-empty" aria-labelledby="sleeve-empty-heading">
+          <ScoreTower score={null} />
           <h2 id="sleeve-empty-heading">Start with two scored assets.</h2>
           <p>Add them above, or load the scored assets you have saved in this browser. New assets share the weight equally until you change it.</p>
           <Link href="/?scored=1#markets" className="text-link">See the scored assets</Link>
@@ -167,22 +169,22 @@ function Results({ summary }: { summary: SleeveSummary }) {
   return (
     <section className="compare-results" aria-labelledby="sleeve-results-heading">
       <div className="compare-results-heading">
-        <h2 id="sleeve-results-heading">What it adds up to</h2>
+        <h2 id="sleeve-results-heading" className="section-title">What it adds up to</h2>
         <p>{rows.length} assets · 100%</p>
       </div>
       <div className="sleeve-results">
         <section className="sleeve-panel" aria-labelledby="sleeve-scores-heading">
           <h3 id="sleeve-scores-heading">Weighted scores</h3>
-          <p className="score-total"><span className="score-big">{composite.toFixed(1)}</span><span className="score-of">/ 10 composite</span></p>
-          <ScoreBars scores={scores} variant="triad" size="lg" />
+          <ScoreTowers scores={scores} />
+          <p className="score-total"><strong>{composite.toFixed(1)}</strong> average of the three</p>
           <p className="research-status sleeve-reviewed" data-review={reviewed === rows.length ? "reviewed" : "unreviewed"}><span>{reviewed} of {rows.length} assets reviewed</span></p>
-          <p className="compare-hint">Each score is the average of the assets&apos; editorial scores, weighted by your percentages. The composite is the plain average of the three.</p>
+          <p className="compare-hint">Each score is the average of the assets&apos; editorial scores, weighted by your percentages. The average weighs the three equally.</p>
         </section>
         <section className="sleeve-panel" aria-labelledby="sleeve-themes-heading">
           <h3 id="sleeve-themes-heading">Theme concentration</h3>
           <dl className="sleeve-themes">
             {themes.map((theme) => (
-              <div key={theme.slug} data-denom={theme.slug} data-empty={theme.weight === 0 || undefined}>
+              <div key={theme.slug} data-empty={theme.weight === 0 || undefined}>
                 <dt>{theme.name}</dt>
                 <dd><span className="score-bar" aria-hidden="true"><i style={{ "--v": theme.weight / 100 } as CSSProperties} /></span><span>{theme.weight}%</span></dd>
               </div>

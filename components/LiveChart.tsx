@@ -12,10 +12,11 @@ import {
 } from "lightweight-charts";
 import type { ChartRange, ChartResponse, LinePoint } from "@/lib/types";
 import { cn, sourceLabel } from "@/lib/utils";
+import { Segmented } from "./Segmented";
 
-const RANGES: ChartRange[] = ["1D", "1W", "1M", "3M", "1Y"];
+const RANGES = (["1D", "1W", "1M", "3M", "1Y"] satisfies ChartRange[]).map((id) => ({ id, label: id }));
 
-// The chart library parses only hex and rgb() colours, so theme tokens (oklch) are resolved through a canvas.
+// The chart library parses only hex and rgb() colours, so theme tokens are resolved through a canvas.
 function tokenColors(element: Element) {
   const styles = getComputedStyle(element);
   const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -29,10 +30,9 @@ function tokenColors(element: Element) {
     return [r, g, b].join(", ");
   };
   return {
-    line: rgb("--denom", "#41514c"),
-    text: rgb("--ink-3", "#596762"),
-    grid: rgb("--rule", "#d2dcd8"),
-    ink: rgb("--ink", "#0e231c"),
+    text: rgb("--ink-3", "#555b67"),
+    grid: rgb("--rule", "#c6cad1"),
+    ink: rgb("--ink", "#191c23"),
   };
 }
 
@@ -49,11 +49,11 @@ function applyTheme(element: Element, chart: IChartApi, series: ISeriesApi<"Area
     },
   });
   series.applyOptions({
-    lineColor: `rgb(${color.line})`,
-    topColor: `rgba(${color.line}, 0.26)`,
-    bottomColor: `rgba(${color.line}, 0.01)`,
-    crosshairMarkerBorderColor: `rgb(${color.line})`,
-    crosshairMarkerBackgroundColor: `rgb(${color.line})`,
+    lineColor: `rgb(${color.ink})`,
+    topColor: `rgba(${color.ink}, 0.16)`,
+    bottomColor: `rgba(${color.ink}, 0.01)`,
+    crosshairMarkerBorderColor: `rgb(${color.ink})`,
+    crosshairMarkerBackgroundColor: `rgb(${color.ink})`,
   });
 }
 
@@ -198,22 +198,11 @@ export function LiveChart({ symbol }: { symbol: string }) {
               : "Chart unavailable"}
         </div>
 
-        <div className="chart-ranges" role="group" aria-label="Chart time range">
-          {RANGES.map((r) => (
-            <button
-              key={r}
-              onClick={() => {
-                if (range !== r) {
-                  setRange(r);
-                  setAttempt((value) => value + 1);
-                }
-              }}
-              aria-pressed={range === r}
-            >
-              {r}
-            </button>
-          ))}
-        </div>
+        <Segmented label="Chart time range" options={RANGES} value={range} onChange={(next) => {
+          if (next === range) return;
+          setRange(next);
+          setAttempt((value) => value + 1);
+        }} />
       </div>
 
       <div className="chart-stage" aria-busy={loading}>

@@ -10,16 +10,10 @@ import { SITE_URL } from "@/lib/site";
 import { REVISION_FEED_PATH } from "./revisions.xml/feed";
 
 const sans = localFont({
-  src: "./fonts/manrope-latin-variable.woff2",
-  weight: "200 800",
+  src: "./fonts/mona-sans-latin-variable.woff2",
+  weight: "200 900",
+  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
   variable: "--font-sans",
-  display: "swap",
-});
-
-const mono = localFont({
-  src: "./fonts/jetbrains-mono-latin-variable.woff2",
-  weight: "100 800",
-  variable: "--font-mono",
   display: "swap",
 });
 
@@ -45,7 +39,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#f2f7f4",
+  themeColor: "#f5f6f7",
 };
 
 export default function RootLayout({
@@ -54,7 +48,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={sans.variable}>
       {/* Not metadata.alternates: every page sets its own alternates.canonical, which replaces the layout's alternates. */}
       <head><link rel="alternate" type="application/rss+xml" title="Goldirham Insight research revisions" href={REVISION_FEED_PATH} /></head>
       <body>

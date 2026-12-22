@@ -3,11 +3,12 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { AssetMark } from "@/components/AssetMark";
 import { ResearchRecord } from "@/components/ResearchRecord";
+import { ScoreTower } from "@/components/ScaleTower";
 import { ASSETS } from "@/lib/assets";
 import { getCategory } from "@/lib/categories";
 import { blendSensitivity, resolveComparison } from "@/lib/compare";
 import { comparisonExportHref, comparisonHref, comparisonPreviewHref, MAX_COMPARISON_ASSETS } from "@/lib/compare-links";
-import { MAX_WEIGHT } from "@/lib/explorer";
+import { FACTORS, MAX_WEIGHT } from "@/lib/explorer";
 import { SHARE_IMAGE_SIZE } from "@/lib/share-image";
 
 const DESCRIPTION = "Compare up to three assets by editorial scores, thesis, risks, and research review status.";
@@ -30,12 +31,6 @@ export async function generateMetadata({ searchParams }: {
   };
 }
 
-const SCORE_ROWS = [
-  { key: "upside", label: "Upside" },
-  { key: "safety", label: "Safety" },
-  { key: "aiExposure", label: "AI exposure" },
-] as const;
-
 export default async function ComparePage({ searchParams }: {
   searchParams: Promise<{ symbols?: string | string[] }>;
 }) {
@@ -46,7 +41,7 @@ export default async function ComparePage({ searchParams }: {
   return (
     <div className="container-x compare-page">
       <header className="compare-intro">
-        <h1>Compare assets.</h1>
+        <h1 className="display">Compare assets.</h1>
         <p>Put up to three investment theses side by side. Look beyond the scores to the evidence and risks behind each one.</p>
       </header>
 
@@ -73,6 +68,7 @@ export default async function ComparePage({ searchParams }: {
 
       {assets.length === 0 ? (
         <section className="compare-empty" aria-labelledby="compare-empty-heading">
+          <ScoreTower score={null} />
           <h2 id="compare-empty-heading">Start with an asset you know.</h2>
           <p>Choose two or three assets above to compare their research. You can also start a comparison from any asset page.</p>
           <Link href="/#markets" className="text-link">Explore the research library</Link>
@@ -80,11 +76,30 @@ export default async function ComparePage({ searchParams }: {
       ) : (
         <section aria-labelledby="comparison-heading" className="compare-results">
           <div className="compare-results-heading">
-            <h2 id="comparison-heading">Your comparison</h2>
+            <h2 id="comparison-heading" className="section-title">Your comparison</h2>
             <p>{assets.length} of {MAX_COMPARISON_ASSETS} assets selected</p>
           </div>
           {assets.length === 1 && <p className="compare-hint">Choose another asset above to compare it with {assets[0].symbol}.</p>}
-          <p className="compare-disclosure">Scores are editorial opinions on a 0–10 scale, not forecasts or investment advice. A higher safety score does not mean an asset is risk-free. Review status applies to the research, not to market prices.</p>
+          <p className="compare-disclosure">Scores are editorial opinions on a 0–10 scale, not forecasts or investment advice. A higher safety score does not mean an asset is risk-free. Review status applies to the research, not to market prices.{assets.some((asset) => !asset.research) && " Not reviewed means that no reviewer, review date or supporting citation is recorded, so those scores have not been verified against cited evidence."}</p>
+          <div className="compare-model" style={{ "--comparison-count": assets.length } as CSSProperties}>
+            {FACTORS.map(({ key, label }) => {
+              const highest = Math.max(...assets.map((asset) => asset.scores?.[key] ?? 0));
+              return (
+                <section key={key} aria-labelledby={`compare-model-${key}`}>
+                  <h3 id={`compare-model-${key}`}>{label}</h3>
+                  <ul>
+                    {assets.map(({ symbol, scores }) => (
+                      <li key={symbol}>
+                        <ScoreTower score={scores?.[key] ?? null} lead={scores?.[key] === highest} />
+                        <strong data-empty={!scores || undefined}>{scores?.[key].toFixed(1) ?? "Not assessed"}</strong>
+                        <span className="ticker">{symbol}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
           <p id="comparison-scroll-hint" className="compare-hint">On smaller screens, scroll the table sideways to see every asset.</p>
           <div className="compare-scroll" role="region" aria-label="Asset research comparison" aria-describedby="comparison-scroll-hint" tabIndex={0}>
             <table className="compare-table" style={{ "--comparison-count": assets.length } as CSSProperties}>
@@ -94,7 +109,7 @@ export default async function ComparePage({ searchParams }: {
                 <tr>
                   <th scope="col">Research factor</th>
                   {assets.map((asset) => (
-                    <th scope="col" key={asset.symbol} data-denom={asset.category}>
+                    <th scope="col" key={asset.symbol}>
                       <div className="compare-asset-heading"><AssetMark symbol={asset.symbol} /><span>{asset.symbol}</span></div>
                       <Link href={`/asset/${asset.symbol}`} className="compare-asset-name">{asset.name}</Link>
                       <p className="compare-category">{getCategory(asset.category)?.name}</p>
@@ -106,12 +121,16 @@ export default async function ComparePage({ searchParams }: {
               <tbody>
                 <tr>
                   <th scope="row">Review status</th>
-                  {assets.map((asset) => <td key={asset.symbol}><ResearchRecord review={asset.research} headingId={`research-record-${asset.symbol}`} /></td>)}
+                  {assets.map(({ symbol, research }) => (
+                    <td key={symbol}>
+                      {research ? <ResearchRecord review={research} headingId={`research-record-${symbol}`} /> : <p id={`research-record-${symbol}`} className="research-status" data-review="unreviewed"><span>Not reviewed</span></p>}
+                    </td>
+                  ))}
                 </tr>
-                {SCORE_ROWS.map(({ key, label }) => (
+                {FACTORS.map(({ key, label }) => (
                   <tr key={key}>
                     <th scope="row">{label}</th>
-                    {assets.map((asset) => <td key={asset.symbol} data-denom={asset.category}><span className="compare-score">{asset.scores?.[key].toFixed(1) ?? "Not assessed"}</span>{asset.scores && <><span className="compare-score-scale"> / 10</span><span className="compare-score-bar" aria-hidden="true"><i style={{ "--v": asset.scores[key] / 10 } as CSSProperties} /></span></>}</td>)}
+                    {assets.map((asset) => <td key={asset.symbol}><span className="compare-score">{asset.scores?.[key].toFixed(1) ?? "Not assessed"}</span>{asset.scores && <span className="compare-score-scale"> / 10</span>}</td>)}
                   </tr>
                 ))}
                 <tr>

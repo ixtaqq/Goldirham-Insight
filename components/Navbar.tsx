@@ -9,8 +9,6 @@ import { BrandMark } from "./BrandMark";
 
 const LINKS = [
   { href: "/#markets", label: "Research" },
-  { href: "/#live", label: "Live desk" },
-  { href: "/#approach", label: "Framework" },
   { href: "/compare", label: "Compare assets" },
   { href: "/sleeve", label: "Sleeve" },
   { href: "/status", label: "Feed status" },
@@ -21,19 +19,20 @@ export function Navbar({ assets }: { assets: SearchAsset[] }) {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
-  const links = LINKS.map((link) => ({ ...link, active: !link.href.startsWith("/#") && pathname.startsWith(link.href) }));
+  const research = pathname.startsWith("/asset/") || pathname.startsWith("/category/") ? "true" as const : undefined;
+  const links = LINKS.map((link) => ({ ...link, current: pathname === link.href.replace("#markets", "") ? "page" as const : link.label === "Research" ? research : undefined }));
 
   return (
     <header className="site-header">
       <nav className="container-x nav-inner" aria-label="Main navigation">
         <Link href="/" className="brand" aria-label="Goldirham Insight home" onClick={() => setOpen(false)}>
           <BrandMark className="brand-mark" />
-          <span>Goldirham Insight<span className="brand-period">.</span></span>
+          <span>Goldirham Insight</span>
         </Link>
 
         <div className="nav-links">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={l.active ? "page" : undefined} className="nav-link">
+            <Link key={l.href} href={l.href} aria-current={l.current} className="nav-link">
               {l.label}
             </Link>
           ))}
@@ -69,7 +68,7 @@ export function Navbar({ assets }: { assets: SearchAsset[] }) {
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
-                aria-current={l.active ? "page" : undefined}
+                aria-current={l.current}
                 className="nav-link"
               >
                 {l.label}

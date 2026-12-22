@@ -1,15 +1,19 @@
 # Bundled fonts
 
-Inter variable is sourced from `https://github.com/google/fonts/tree/main/ofl/inter`
-and licensed under the SIL Open Font License in `OFL-Inter.txt`.
+The site and its share images use Mona Sans, copyright 2022 The Mona Sans Project Authors,
+under the SIL Open Font License 1.1 in `OFL-MonaSans.txt`. Source:
+[github/mona-sans](https://github.com/github/mona-sans).
 
-These unmodified Latin variable WOFF2 files were downloaded by `next/font/google`
-and are bundled locally so development and production builds do not require access
-to Google Fonts. Both are distributed under the SIL Open Font License 1.1; their
-copyright notices and licenses are included alongside the font files.
+These unmodified files were downloaded from Google Fonts (`fonts.gstatic.com`, Mona Sans v4)
+on 22 December 2026. They are bundled so that builds never depend on a font service.
 
-- Manrope, normal, weights 200–800: [Google Fonts source](https://github.com/google/fonts/tree/main/ofl/manrope).
-- JetBrains Mono, normal, weights 100–800: [upstream source](https://github.com/JetBrains/JetBrainsMono).
+| File | Used by |
+| --- | --- |
+| `mona-sans-latin-variable.woff2`: Latin, weights 200–900 with the width axis | `next/font/local` in `app/layout.tsx` |
+| `mona-sans-500.ttf` | `lib/share-image.tsx` |
+| `mona-sans-semi-expanded-600.ttf` | `lib/share-image.tsx` |
 
-Loaded through `next/font/local` in `app/layout.tsx`. The Manrope font log is
-included as requested by its upstream distribution.
+`next/og` cannot read WOFF2 or variable fonts, so the share images need the two fixed TTF files.
+
+The Manrope and JetBrains Mono files and their licenses belong to the previous design. Nothing
+loads them.

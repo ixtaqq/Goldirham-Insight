@@ -181,10 +181,8 @@ for (const width of [320, 360, 375, 1280]) {
       release();
       if (outcome === "arrive") {
         await expect(page.locator("#live a.feed-row")).toHaveCount(6);
-        await expect(page.locator(".tape-item").first()).toHaveAttribute("href", /\/asset\//);
       } else {
         await expect(page.locator("#live").getByText("Quotes unavailable. Retrying…")).toBeVisible();
-        await expect(page.locator(".market-tape").getByText("Quotes unavailable. Retrying…")).toBeVisible();
       }
       expect(await top()).toBe(before);
     });
@@ -193,22 +191,18 @@ for (const width of [320, 360, 375, 1280]) {
 
 for (const width of [320, 768, 1440]) {
   test(`score disclosures remain visible at ${width}px`, async ({ page }, testInfo) => {
-    // This checks disclosure text, so the hero card's idle sway is held still.
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    const radar = page.locator(".radar");
-    await expect(radar.getByText("Not reviewed", { exact: true })).toBeVisible();
-    await radar.getByRole("button", { name: "BTC", exact: true }).click();
-    await expect(radar.getByRole("heading", { name: "Bitcoin", exact: true })).toBeVisible();
-    await expect(radar.getByText("Not reviewed", { exact: true })).toBeVisible();
-    const strip = page.getByRole("region", { name: "More research to explore" });
-    await expect(strip.getByText("Not reviewed", { exact: true })).toHaveCount(7);
-    await expect(strip.getByText("Not reviewed", { exact: true }).first()).toBeVisible();
-    const framework = page.locator(".score-card");
-    await framework.getByRole("button", { name: "SOL", exact: true }).click();
-    await expect(framework.getByText("Solana", { exact: true })).toBeVisible();
-    await expect(framework.getByText("Not reviewed", { exact: true })).toBeVisible();
+    const selected = page.getByRole("complementary", { name: "Selected asset" });
+    await expect(selected.getByText("Not reviewed", { exact: true })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Tower height" }).getByRole("button", { name: "Average", exact: true })).toBeEnabled();
+    await page.locator('[data-symbol="BTC"].tower-link').focus();
+    await expect(selected.getByRole("heading", { name: "Bitcoin", exact: true })).toBeVisible();
+    await expect(selected.getByText("Not reviewed", { exact: true })).toBeVisible();
+    await expect(page.locator("#approach").getByText("Scores are editorial opinions, not forecasts.")).toBeVisible();
+    await expect(page.locator("#why").getByText("prices and charts are labelled illustrations, never market data")).toBeVisible();
+    await expect(page.locator("#why").getByText("only when a named reviewer, the review date, supporting sources and all three score rationales are recorded")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const screenshot = testInfo.outputPath("provenance.png");
     await page.screenshot({ path: screenshot });
@@ -445,48 +439,4 @@ test("search results work as a combobox with arrow keys", async ({ page }) => {
   await search.press("ArrowDown");
   await search.press("Enter");
   await expect(page).toHaveURL(second!);
-});
-
-test("the hero card sways at rest and holds still under a mouse, focus or reduced motion", async ({ page }) => {
-  const sway = page.locator(".radar-float");
-  const state = () => sway.evaluate((element) => getComputedStyle(element).animationPlayState);
-  const transform = () => sway.evaluate((element) => getComputedStyle(element).transform);
-  await page.goto("/");
-  await page.mouse.move(5, 850);
-  const start = await transform();
-  await expect.poll(transform).not.toBe(start);
-  const card = await page.locator(".radar").boundingBox();
-  await page.mouse.move(card!.x + card!.width / 2, card!.y + card!.height / 2);
-  await expect.poll(state).toBe("paused");
-  await expect(page.locator(".radar")).toHaveAttribute("data-tilt", "follow");
-  await page.mouse.move(5, 850);
-  await expect.poll(state).toBe("running");
-  await page.locator(".radar").getByRole("button", { name: "CEG", exact: true }).focus();
-  await expect.poll(state).toBe("paused");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect.poll(() => sway.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
-});
-
-test("the quote band drifts right to left and holds still for hover, focus or reduced motion", async ({ page }) => {
-  await page.route("**/api/quotes?**", (route) => route.fulfill({ json: QUOTES }));
-  await page.goto("/");
-  const band = page.getByRole("region", { name: "Market quotes" });
-  const track = band.locator(".tape-track");
-  const offset = () => track.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).m41);
-  const state = () => track.evaluate((element) => getComputedStyle(element).animationPlayState);
-  await expect(band.getByRole("link", { name: /NVDA/ })).toHaveCount(1);
-  await expect(band.locator(".tape-set[inert]")).toHaveAttribute("aria-hidden", "true");
-  await page.mouse.move(5, 850);
-  const start = await offset();
-  await expect.poll(offset).toBeLessThan(start);
-  const box = await band.boundingBox();
-  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
-  await expect.poll(state).toBe("paused");
-  await page.mouse.move(5, 850);
-  await expect.poll(state).toBe("running");
-  await band.getByRole("link", { name: /NVDA/ }).focus();
-  await expect.poll(state).toBe("paused");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect.poll(() => track.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
-  await expect(band.locator(".tape-set[inert]")).toBeHidden();
 });

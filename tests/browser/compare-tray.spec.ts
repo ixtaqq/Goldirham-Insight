@@ -75,15 +75,18 @@ test("long tickers wrap in the tray without overlapping its controls", async ({ 
 test("compare toggles sit outside links and never cover a card's name or theme", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("a button")).toHaveCount(0);
-  for (const width of [320, 768, 1001, 1440]) {
+  await page.locator("#markets").getByRole("button", { name: "Explore all 234 assets" }).click();
+  for (const width of [320, 390, 768, 1001, 1120, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
-    const overlaps = await page.locator("#markets .asset-card-shell").evaluateAll((cards) => cards.filter((card) => {
+    const shells = page.locator("#markets .asset-card-shell");
+    await expect(shells).toHaveCount(234);
+    const overlaps = await shells.evaluateAll((cards) => cards.filter((card) => {
       const actions = card.querySelector(".card-actions")!.getBoundingClientRect();
-      const meta = card.querySelector(".card-meta")!;
-      const name = document.createRange();
-      name.selectNodeContents(card.querySelector(".card-name")!);
-      const nameRight = Math.min(name.getBoundingClientRect().right, card.querySelector(".card-name")!.getBoundingClientRect().right - parseFloat(getComputedStyle(card.querySelector(".card-name")!).paddingRight));
-      return nameRight > actions.left || meta.getBoundingClientRect().top < actions.bottom || meta.scrollWidth > meta.clientWidth;
+      return [card.querySelector(".card-name")!, card.querySelector(".card-meta")!].some((text) => {
+        const box = text.getBoundingClientRect();
+        const covered = box.right > actions.left && box.left < actions.right && box.bottom > actions.top && box.top < actions.bottom;
+        return !box.height || covered || text.scrollWidth > text.clientWidth;
+      });
     }).length);
     expect(overlaps, `cards with covered text at ${width}px`).toBe(0);
   }

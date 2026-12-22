@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { ASSETS } from "@/lib/assets";
 import { CATEGORIES } from "@/lib/categories";
 import { BrandMark } from "./BrandMark";
 
@@ -15,16 +16,16 @@ export function Footer() {
       <div className="container-x">
         <div className="footer-main">
           <div className="footer-brand">
-            <Link href="/" className="brand"><BrandMark className="brand-mark" /><span>Goldirham Insight<span className="brand-period">.</span></span></Link>
+            <Link href="/" className="brand"><BrandMark className="brand-mark" /><span>Goldirham Insight</span></Link>
             <p>Educational research on the AI build-out. Every price names its source, and every thesis shows whether it has been reviewed.</p>
           </div>
           <nav className="footer-links" aria-label="Footer">
-            <div><h2>Explore the research</h2>{CATEGORIES.map((category) => <Link key={category.slug} href={`/category/${category.slug}`}>{category.name}</Link>)}</div>
+            <div><h2>Themes</h2>{CATEGORIES.map((category) => <Link key={category.slug} href={`/category/${category.slug}`}>{category.name}</Link>)}</div>
             <div>
-              <h2>The details</h2>
-              <Link href="/#approach">Our approach</Link>
-              <Link href="/#why">How to read the desk</Link>
-              <Link href="/#markets">All researched assets</Link>
+              <h2>Method and sources</h2>
+              <Link href="/#approach">How the scores work</Link>
+              <Link href="/#why">What the marks mean</Link>
+              <Link href="/#markets">All {ASSETS.length} assets</Link>
               {SOURCES.map((source) => (
                 <a key={source.href} href={source.href} target="_blank" rel="noreferrer">
                   {source.label}<ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>

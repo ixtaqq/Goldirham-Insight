@@ -11,6 +11,7 @@ export const FACTORS = [
 ] as const satisfies readonly { key: keyof Scores; label: string }[];
 
 export const MAX_WEIGHT = 5;
+const EQUAL_WEIGHTS: Weights = { upside: 1, safety: 1, aiExposure: 1 };
 
 /** Presets are fixed weights; "custom" ranks by the view's own weights. */
 export const RANKINGS = [
@@ -127,6 +128,22 @@ export function inCategory(asset: CardData, category: CategorySlug) {
 export function composite(scores: Scores, weights: Weights) {
   return (scores.upside * weights.upside + scores.safety * weights.safety + scores.aiExposure * weights.aiExposure) /
     (weights.upside + weights.safety + weights.aiExposure);
+}
+
+export type Measure = "average" | keyof Scores | "blend";
+
+export const MEASURE_LABEL: Record<Measure, string> = { average: "Average", upside: "Upside", safety: "Safety", aiExposure: "AI exposure", blend: "Your blend" };
+
+/** The figure a ranking puts first: its tower height in the model and its emphasised column on the desk. */
+export function rankingMeasure(ranking: RankingId): Measure {
+  if (ranking === "featured") return "average";
+  if (ranking === "custom") return "blend";
+  return ranking === "ai" ? "aiExposure" : ranking;
+}
+
+/** The value of the view's measure for one scored asset; the average when the view does not rank by a score. */
+export function measureScore(scores: Scores, view: ExplorerView) {
+  return composite(scores, rankingWeights(view) ?? EQUAL_WEIGHTS);
 }
 
 /** Filters and ranks cards; ties keep the incoming (featured) order because Array.sort is stable. */

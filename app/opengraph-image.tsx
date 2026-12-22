@@ -7,5 +7,5 @@ export const size = SHARE_IMAGE_SIZE;
 export const contentType = "image/png";
 
 export default function Image() {
-  return renderSiteImage(ASSETS.length, CATEGORIES.length);
+  return renderSiteImage(ASSETS, CATEGORIES.length);
 }
